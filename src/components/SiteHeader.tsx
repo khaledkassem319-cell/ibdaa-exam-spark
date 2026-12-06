@@ -29,8 +29,8 @@ export function SiteHeader() {
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-brand-100 bg-card/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
-        <Link to="/" aria-label={s.siteName} className="shrink-0">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6">
+        <Link to="/" aria-label={s.siteName} className="min-w-0 shrink">
           <Logo
             src={s.logoUrl || null}
             name={s.schoolName}
@@ -52,7 +52,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {user ? (
             <>
               {user.role === "admin" && (
@@ -67,10 +67,10 @@ export function SiteHeader() {
             </>
           ) : (
             <>
-              <Link to="/login" className="btn btn-outline btn-sm">
+              <Link to="/login" className="btn btn-outline btn-sm whitespace-nowrap">
                 دخول
               </Link>
-              <Link to="/register" className="btn btn-primary btn-sm">
+              <Link to="/register" className="btn btn-primary btn-sm hidden whitespace-nowrap sm:inline-flex">
                 حساب جديد
               </Link>
             </>
@@ -95,6 +95,14 @@ export function SiteHeader() {
                   className="block rounded-lg px-3 py-2.5 text-sm font-bold text-gold-600 hover:bg-brand-50"
                 >
                   لوحة الإدارة
+                </Link>
+              )}
+              {!user && (
+                <Link
+                  to="/register"
+                  className="mt-1 block rounded-lg bg-brand-900 px-3 py-2.5 text-center text-sm font-bold text-primary-foreground sm:hidden"
+                >
+                  حساب جديد
                 </Link>
               )}
             </div>

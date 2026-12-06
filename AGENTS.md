@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project Architecture Rules
+
+- **Roles and legacy user mapping**: Store application roles (`student`, `admin`) exclusively in `public.user_roles` checked via `public.has_role()`, and stage imported legacy accounts in server-only `public.imported_users` claimed automatically on verified email ownership — avoids privilege escalation and preserves legacy attempt ownership across auth migration.
+- **Public vs authenticated server data**: Serve public SSR reads (`settings`, `tracks`, `sections`, published `exams`, published `announcements`, and aggregate counts via `get_public_catalog_stats`) through the server publishable client in `src/lib/public.functions.ts`, and gate student/admin reads and mutations behind `requireSupabaseAuth` in `src/lib/attempts.functions.ts` and `src/lib/admin.functions.ts` — prevents answer-key leakage and keeps SSR routes cache- and auth-safe.

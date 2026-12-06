@@ -50,7 +50,7 @@ export function Logo({
 }: LogoProps) {
   const s = sizes[size];
   return (
-    <span className={`inline-flex items-center gap-3 ${stacked ? "flex-col text-center" : ""}`}>
+    <span className={`inline-flex min-w-0 items-center gap-2 sm:gap-3 ${stacked ? "flex-col text-center" : ""}`}>
       {src ? (
         <img
           src={src}
@@ -61,18 +61,18 @@ export function Logo({
         <LogoMark light={light} className={`${s.mark} shrink-0`} />
       )}
       {showText && (
-        <span className={`flex flex-col leading-tight ${stacked ? "items-center" : ""}`}>
-          <span className={`${s.title} font-black ${light ? "text-primary-foreground" : "text-brand-900"}`}>
+        <span className={`flex min-w-0 flex-col leading-tight ${stacked ? "items-center" : ""}`}>
+          <span className={`${s.title} truncate font-black ${light ? "text-primary-foreground" : "text-brand-900"}`}>
             {name}
           </span>
           <span
             dir="ltr"
-            className={`${s.sub} mt-0.5 font-bold tracking-wide ${light ? "text-brand-200" : "text-brand-600"}`}
+            className={`${s.sub} mt-0.5 hidden truncate font-bold tracking-wide sm:block ${light ? "text-brand-200" : "text-brand-600"}`}
           >
             {nameEn}
           </span>
           {size !== "sm" && (
-            <span className={`mt-0.5 text-[11px] font-semibold ${light ? "text-brand-300" : "text-brand-500"}`}>
+            <span className={`mt-0.5 truncate text-[11px] font-semibold ${light ? "text-brand-300" : "text-brand-500"}`}>
               {tagline}
             </span>
           )}

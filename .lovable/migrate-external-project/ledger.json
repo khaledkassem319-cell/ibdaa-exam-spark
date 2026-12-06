@@ -6,57 +6,57 @@
       "capability": "code",
       "source": "Next.js App Router (21 pages, 4 API routes, 2 server action modules, 11 UI components, RTL Arabic Tailwind CSS v4)",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Recreate all student, exam runner, and admin routes, server functions, API routes, and RTL Arabic design system in TanStack Start."
+      "status": "verified",
+      "next_action": "All public, student, exam runner, and admin routes migrated and verified in browser."
     },
     {
       "capability": "schema",
       "source": "Drizzle PostgreSQL schema (users, sessions, tracks, sections, questions, exams, exam_questions, attempts, announcements, settings)",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Create Lovable Cloud schema with profiles, user_roles, imported_users, tracks, sections, questions, exams, exam_questions, attempts, announcements, settings, RLS policies, and bundled starter catalog."
+      "status": "verified",
+      "next_action": "Schema, RLS policies, grants, triggers, indexes, and bundled catalog (5 tracks, 23 sections, 196 questions, 6 exams, 8 announcements) migrated to Lovable Cloud."
     },
     {
       "capability": "records",
       "source": "No database record export attached; bundled starter catalog (5 tracks, 23 sections, 196 questions, 6 exams, 8 announcements) present in source code",
       "outcome": "migrate",
       "status": "pending",
-      "next_action": "Seed bundled starter catalog via SQL migration; request existing database table exports from user after preview."
+      "next_action": "Request exported application table CSV/JSON files from Bolt Data section or connected database Table Editor (or skip for now)."
     },
     {
       "capability": "auth_identities",
       "source": "Custom PostgreSQL users + sessions table with scrypt password hashing; no user export attached",
       "outcome": "migrate",
       "status": "pending",
-      "next_action": "Replace custom cookie auth with Lovable Cloud Auth, add imported_users legacy-ID mapping and first-login email verification + password setup flow, and request user export after preview."
+      "next_action": "Request user export (original IDs, emails, profiles, roles) from Bolt so existing accounts can be imported into imported_users for first-login email verification and password setup."
     },
     {
       "capability": "authorization",
       "source": "Role-based access (student vs admin) via users.role and requireUser/requireAdmin checks, active account flag, attempt ownership",
       "outcome": "migrate",
-      "status": "in_progress",
-      "next_action": "Enforce roles via public.user_roles + has_role() SECURITY DEFINER function, strict RLS policies, and server-side checks in all server functions and API routes."
+      "status": "verified",
+      "next_action": "Verified signed-out /dashboard redirect, non-admin /admin redirect, RLS enforcement, and admin panel access with temporary test grant (subsequently revoked)."
     },
     {
       "capability": "uploaded_file_bytes",
       "source": "Logo and announcement images stored as inline data URLs or external URLs in settings/announcements; static SVG logo in public/logo.svg and icon.svg",
       "outcome": "preserve",
-      "status": "in_progress",
-      "next_action": "Copy public/logo.svg and favicon SVG, preserve ImageUpload data-URL/URL workflow, and verify any uploaded media bytes if user later provides existing records."
+      "status": "verified",
+      "next_action": "Static SVG logo and favicon migrated; ImageUpload preserved. Verify any user-uploaded media URLs if existing records are later imported."
     },
     {
       "capability": "external_providers",
       "source": "Google Fonts (Cairo); no Stripe, email, AI, or analytics providers detected",
       "outcome": "preserve",
-      "status": "in_progress",
-      "next_action": "Load Cairo font via root route head links."
+      "status": "verified",
+      "next_action": "Cairo font loaded via root route head links."
     },
     {
       "capability": "public_endpoints",
       "source": "GET /api/health, POST /api/attempts, POST /api/attempts/[id]/answer, POST /api/attempts/[id]/submit",
       "outcome": "preserve",
-      "status": "in_progress",
-      "next_action": "Preserve GET /api/public/health and GET /api/health, and implement authenticated attempt endpoints via server functions and preserved API routes."
+      "status": "verified",
+      "next_action": "Verified GET /api/health and GET /api/public/health return 200 ok; attempt create/answer/submit migrated to authenticated server functions."
     },
     {
       "capability": "callbacks",
@@ -97,8 +97,8 @@
       "capability": "verification",
       "source": "Build, routes, student exam/training flow, results, admin CRUD, auth & RLS checks",
       "outcome": "verify",
-      "status": "pending",
-      "next_action": "Run build checks, Playwright end-to-end verification of public/student/exam/admin flows, and verify auth/RLS boundaries."
+      "status": "partial",
+      "next_action": "Build, unit tests, public/mobile UI, student practice/runner/results/dashboard, and admin views verified with an ephemeral test user; imported-user first-login verification remains pending user export."
     }
   ]
 }
