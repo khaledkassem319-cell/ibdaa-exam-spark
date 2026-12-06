@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -31,6 +32,7 @@ export function AttemptRunner({
   initialFlags,
   initialReveals,
 }: Props) {
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const saveFn = useServerFn(saveAttemptAnswer);
   const submitFn = useServerFn(submitAttempt);
@@ -47,6 +49,7 @@ export function AttemptRunner({
   const submittedRef = useRef(false);
   const answersRef = useRef(answers);
   const flagsRef = useRef(flags);
+  const pendingInstantRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
     answersRef.current = answers;
@@ -70,26 +73,40 @@ export function AttemptRunner({
         data: { attemptId, answers: answersRef.current, flags: flagsRef.current },
       });
       if (!res.ok) throw new Error(res.error || "تعذر تسليم الاختبار");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["student-dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: ["my-exam-attempts"] }),
+        queryClient.invalidateQueries({ queryKey: ["home-stats"] }),
+        queryClient.invalidateQueries({ queryKey: ["attempt-result", attemptId] }),
+      ]);
       await navigate({ to: "/results/$id", params: { id: String(attemptId) }, replace: true });
     } catch (e) {
       submittedRef.current = false;
       setSubmitting(false);
       setError(e instanceof Error ? e.message : "حدث خطأ أثناء التسليم، حاول مرة أخرى");
     }
-  }, [attemptId, navigate, submitFn]);
+  }, [attemptId, navigate, queryClient, submitFn]);
+
+  const submitRef = useRef(submit);
+  useEffect(() => {
+    submitRef.current = submit;
+  }, [submit]);
 
   useEffect(() => {
-    if (remainingSeconds === null) return;
+    if (remainingSeconds === null) {
+      endRef.current = null;
+      return;
+    }
     endRef.current = Date.now() + remainingSeconds * 1000;
     const tick = () => {
       const left = Math.max(0, Math.ceil(((endRef.current ?? 0) - Date.now()) / 1000));
       setTimeLeft(left);
-      if (left <= 0) void submit();
+      if (left <= 0) void submitRef.current();
     };
     tick();
     const t = setInterval(tick, 500);
     return () => clearInterval(t);
-  }, [remainingSeconds, submit]);
+  }, [attemptId, remainingSeconds]);
 
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
@@ -115,7 +132,7 @@ export function AttemptRunner({
           },
         });
         if (!data.ok && (data.expired || data.submitted)) {
-          void submit();
+          void submitRef.current();
           return;
         }
         if (!data.ok) throw new Error();
@@ -125,15 +142,19 @@ export function AttemptRunner({
         setSaveState("saved");
       } catch {
         setSaveState("error");
+      } finally {
+        pendingInstantRef.current.delete(questionId);
       }
     },
-    [attemptId, saveFn, submit],
+    [attemptId, saveFn],
   );
 
   const choose = useCallback(
     (question: RunnerQuestion, optionIndex: number) => {
       if (submittedRef.current) return;
-      if (instant && reveals[String(question.id)]) return;
+      if (instant && (reveals[String(question.id)] || pendingInstantRef.current.has(question.id))) {
+        return;
+      }
       const key = String(question.id);
       if (!instant && answers[key] === optionIndex) {
         setAnswers((a) => {
@@ -144,6 +165,7 @@ export function AttemptRunner({
         void save(question.id, { hasAnswer: true, answer: null });
         return;
       }
+      if (instant) pendingInstantRef.current.add(question.id);
       setAnswers((a) => ({ ...a, [key]: optionIndex }));
       void save(question.id, { hasAnswer: true, answer: optionIndex });
     },

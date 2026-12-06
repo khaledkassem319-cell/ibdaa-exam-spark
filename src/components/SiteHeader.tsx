@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { sessionQueryOptions, settingsQueryOptions } from "@/lib/queries";
 import { DEFAULT_SETTINGS } from "@/lib/settings-defaults";
@@ -19,12 +20,45 @@ export function SiteHeader() {
   const { data: settingsData } = useQuery(settingsQueryOptions);
   const { data: user } = useQuery(sessionQueryOptions);
   const s = settingsData ?? DEFAULT_SETTINGS;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    const onClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
+  }, [menuOpen]);
 
   async function handleSignOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
+    setMenuOpen(false);
     await supabase.auth.signOut();
-    void navigate({ to: "/", replace: true });
+    queryClient.setQueryData(["session-user"], null);
+    await navigate({ to: "/", replace: true });
+    queryClient.removeQueries({
+      predicate: (q) => {
+        const k = String(q.queryKey[0] ?? "");
+        return (
+          k.startsWith("admin-") ||
+          k === "student-dashboard" ||
+          k === "my-exam-attempts" ||
+          k === "attempt-runner" ||
+          k === "attempt-result" ||
+          k === "question-bank"
+        );
+      },
+    });
   }
 
   return (
@@ -75,38 +109,49 @@ export function SiteHeader() {
               </Link>
             </>
           )}
-          <details className="relative lg:hidden">
-            <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border-2 border-brand-100 text-brand-900">
-              <span className="text-lg leading-none">☰</span>
-            </summary>
-            <div className="absolute end-0 top-12 w-56 rounded-2xl border border-brand-100 bg-card p-2 shadow-xl">
-              {NAV.map((n) => (
-                <Link
-                  key={n.to}
-                  to={n.to}
-                  className="block rounded-lg px-3 py-2.5 text-sm font-bold text-brand-900 hover:bg-brand-50"
-                >
-                  {n.label}
-                </Link>
-              ))}
-              {user?.role === "admin" && (
-                <Link
-                  to="/admin"
-                  className="block rounded-lg px-3 py-2.5 text-sm font-bold text-gold-600 hover:bg-brand-50"
-                >
-                  لوحة الإدارة
-                </Link>
-              )}
-              {!user && (
-                <Link
-                  to="/register"
-                  className="mt-1 block rounded-lg bg-brand-900 px-3 py-2.5 text-center text-sm font-bold text-primary-foreground sm:hidden"
-                >
-                  حساب جديد
-                </Link>
-              )}
-            </div>
-          </details>
+          <div ref={menuRef} className="relative lg:hidden">
+            <button
+              type="button"
+              aria-label="قائمة التنقل"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((o) => !o)}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-2 border-brand-100 text-brand-900"
+            >
+              <span className="text-lg leading-none">{menuOpen ? "✕" : "☰"}</span>
+            </button>
+            {menuOpen && (
+              <div className="absolute end-0 top-12 w-56 rounded-2xl border border-brand-100 bg-card p-2 shadow-xl">
+                {NAV.map((n) => (
+                  <Link
+                    key={n.to}
+                    to={n.to}
+                    onClick={() => setMenuOpen(false)}
+                    className="block rounded-lg px-3 py-2.5 text-sm font-bold text-brand-900 hover:bg-brand-50"
+                  >
+                    {n.label}
+                  </Link>
+                ))}
+                {user?.role === "admin" && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className="block rounded-lg px-3 py-2.5 text-sm font-bold text-gold-600 hover:bg-brand-50"
+                  >
+                    لوحة الإدارة
+                  </Link>
+                )}
+                {!user && (
+                  <Link
+                    to="/register"
+                    onClick={() => setMenuOpen(false)}
+                    className="mt-1 block rounded-lg bg-brand-900 px-3 py-2.5 text-center text-sm font-bold text-primary-foreground sm:hidden"
+                  >
+                    حساب جديد
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </header>

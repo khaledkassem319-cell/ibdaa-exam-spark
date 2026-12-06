@@ -1,6 +1,6 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { SiteFrame } from "@/components/SiteFrame";
 import { getQuestionBank } from "@/lib/attempts.functions";
@@ -62,12 +62,19 @@ function BankPage() {
   const [sectionVal, setSectionVal] = useState(search.section ? String(search.section) : "");
   const [diffVal, setDiffVal] = useState(search.difficulty ?? "");
 
+  useEffect(() => {
+    setQText(search.q ?? "");
+    setSectionVal(search.section ? String(search.section) : "");
+    setDiffVal(search.difficulty ?? "");
+  }, [search.q, search.section, search.difficulty, search.track]);
+
   function handleFilter(e: FormEvent) {
     e.preventDefault();
     void navigate({
       search: {
         ...(qText.trim() ? { q: qText.trim() } : {}),
         ...(sectionVal ? { section: Number(sectionVal) } : {}),
+        ...(!sectionVal && search.track ? { track: search.track } : {}),
         ...(diffVal ? { difficulty: diffVal } : {}),
         page: 1,
       },
@@ -115,6 +122,12 @@ function BankPage() {
         <div className="mb-4 flex flex-wrap gap-2">
           <Link
             to="/bank"
+            search={{}}
+            onClick={() => {
+              setQText("");
+              setSectionVal("");
+              setDiffVal("");
+            }}
             className={`badge px-3 py-1.5 ${!search.track && !search.section ? "bg-brand-900 text-primary-foreground" : "bg-brand-100 text-brand-800"}`}
           >
             الكل

@@ -1,7 +1,7 @@
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { deleteAdminQuestion, getAdminQuestions, toggleAdminQuestion } from "@/lib/admin.functions";
 import { difficultyLabels, difficultyStyles } from "@/lib/format";
@@ -67,6 +67,14 @@ function AdminQuestionsPage() {
   const [sectionVal, setSectionVal] = useState(search.section ? String(search.section) : "");
   const [diffVal, setDiffVal] = useState(search.difficulty ?? "");
   const [statusVal, setStatusVal] = useState(search.status ?? "");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setQText(search.q ?? "");
+    setSectionVal(search.section ? String(search.section) : "");
+    setDiffVal(search.difficulty ?? "");
+    setStatusVal(search.status ?? "");
+  }, [search.q, search.section, search.difficulty, search.status]);
 
   function handleFilter(e: FormEvent) {
     e.preventDefault();
@@ -82,16 +90,29 @@ function AdminQuestionsPage() {
   }
 
   async function handleToggle(id: number, active: boolean) {
-    await toggleFn({ data: { id, active } });
+    setError("");
+    const res = await toggleFn({ data: { id, active } });
+    if (!res.ok) {
+      setError(res.error ?? "تعذر تحديث حالة السؤال");
+      return;
+    }
     await queryClient.invalidateQueries({ queryKey: ["admin-questions"] });
     await queryClient.invalidateQueries({ queryKey: ["catalog"] });
+    await queryClient.invalidateQueries({ queryKey: ["home-stats"] });
   }
 
   async function handleDelete(id: number) {
     if (!window.confirm("حذف هذا السؤال نهائياً؟")) return;
-    await deleteFn({ data: { id } });
+    setError("");
+    const res = await deleteFn({ data: { id } });
+    if (!res.ok) {
+      setError(res.error ?? "تعذر حذف السؤال");
+      return;
+    }
     await queryClient.invalidateQueries({ queryKey: ["admin-questions"] });
     await queryClient.invalidateQueries({ queryKey: ["catalog"] });
+    await queryClient.invalidateQueries({ queryKey: ["home-stats"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
     void navigate({ search: { ...search, deleted: "1", saved: undefined } });
   }
 
@@ -111,6 +132,11 @@ function AdminQuestionsPage() {
       {(search.saved || search.deleted) && (
         <div className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
           {search.saved ? "✓ تم حفظ السؤال" : "✓ تم حذف السؤال"}
+        </div>
+      )}
+      {error && (
+        <div role="alert" className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
+          {error}
         </div>
       )}
 

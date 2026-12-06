@@ -24,25 +24,34 @@ export const Route = createFileRoute("/_authenticated/admin/exams/$id")({
   }),
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(catalogQueryOptions);
-    if (params.id === "new") return { isNew: true as const, id: 0 };
+    if (params.id === "new") return { isNew: true as const, id: 0, existing: null };
     const num = Number(params.id);
     if (!Number.isInteger(num) || num <= 0) throw notFound();
-    const item = await context.queryClient.ensureQueryData(adminExamQueryOptions(num));
+    const item = await context.queryClient.fetchQuery(adminExamQueryOptions(num));
     if (!item) throw notFound();
-    return { isNew: false as const, id: num };
+    return { isNew: false as const, id: num, existing: item };
   },
   component: AdminExamFormPage,
 });
 
 function AdminExamFormPage() {
-  const { isNew, id } = Route.useLoaderData();
+  const { isNew, id, existing } = Route.useLoaderData();
+  return <AdminExamFormInner key={isNew ? "new" : String(id)} isNew={isNew} id={id} existing={existing} />;
+}
+
+function AdminExamFormInner({
+  isNew,
+  id,
+  existing,
+}: {
+  isNew: boolean;
+  id: number;
+  existing: Awaited<ReturnType<typeof getAdminExamById>>;
+}) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const saveFn = useServerFn(saveAdminExam);
   const { data: catalog } = useSuspenseQuery(catalogQueryOptions);
-  const existing = isNew
-    ? null
-    : queryClient.getQueryData<Awaited<ReturnType<typeof getAdminExamById>>>(["admin-exam", id]) ?? null;
 
   const [title, setTitle] = useState(existing?.exam.title ?? "");
   const [description, setDescription] = useState(existing?.exam.description ?? "");
@@ -83,8 +92,15 @@ function AdminExamFormPage() {
       setError(res.error ?? "تعذر حفظ الاختبار");
       return;
     }
+    if (!isNew) {
+      await queryClient.invalidateQueries({ queryKey: ["admin-exam", id] });
+      await queryClient.invalidateQueries({ queryKey: ["public-exam-detail", id] });
+    }
     await queryClient.invalidateQueries({ queryKey: ["admin-exams"] });
     await queryClient.invalidateQueries({ queryKey: ["published-exams"] });
+    await queryClient.invalidateQueries({ queryKey: ["catalog"] });
+    await queryClient.invalidateQueries({ queryKey: ["home-stats"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
     void navigate({ to: "/admin/exams", search: { saved: "1" } });
   }
 

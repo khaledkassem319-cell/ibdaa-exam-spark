@@ -1,6 +1,7 @@
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { z } from "zod";
 import { deleteAdminExam, getAdminExams, toggleAdminExam } from "@/lib/admin.functions";
 
@@ -39,18 +40,34 @@ function AdminExamsPage() {
   const toggleFn = useServerFn(toggleAdminExam);
   const deleteFn = useServerFn(deleteAdminExam);
   const { data: rows } = useSuspenseQuery(adminExamsQueryOptions);
+  const [error, setError] = useState("");
 
   async function handleToggle(id: number, published: boolean) {
-    await toggleFn({ data: { id, published } });
+    setError("");
+    const res = await toggleFn({ data: { id, published } });
+    if (!res.ok) {
+      setError(res.error ?? "تعذر تحديث حالة الاختبار");
+      return;
+    }
     await queryClient.invalidateQueries({ queryKey: ["admin-exams"] });
     await queryClient.invalidateQueries({ queryKey: ["published-exams"] });
+    await queryClient.invalidateQueries({ queryKey: ["catalog"] });
+    await queryClient.invalidateQueries({ queryKey: ["home-stats"] });
   }
 
   async function handleDelete(id: number) {
     if (!window.confirm("حذف الاختبار وجميع محاولاته؟")) return;
-    await deleteFn({ data: { id } });
+    setError("");
+    const res = await deleteFn({ data: { id } });
+    if (!res.ok) {
+      setError(res.error ?? "تعذر حذف الاختبار");
+      return;
+    }
     await queryClient.invalidateQueries({ queryKey: ["admin-exams"] });
     await queryClient.invalidateQueries({ queryKey: ["published-exams"] });
+    await queryClient.invalidateQueries({ queryKey: ["catalog"] });
+    await queryClient.invalidateQueries({ queryKey: ["home-stats"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
     void navigate({ search: { deleted: "1" } });
   }
 
@@ -66,6 +83,11 @@ function AdminExamsPage() {
       {(sp.saved || sp.deleted) && (
         <div className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
           {sp.saved ? "✓ تم حفظ الاختبار" : "✓ تم حذف الاختبار"}
+        </div>
+      )}
+      {error && (
+        <div role="alert" className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
+          {error}
         </div>
       )}
       <div className="card overflow-x-auto">

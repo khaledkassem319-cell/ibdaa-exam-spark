@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
+import { formatAuthError } from "@/lib/format";
 import { DEFAULT_SETTINGS, type SettingKey } from "@/lib/settings-defaults";
 
 const DIFFS = ["easy", "medium", "hard"];
@@ -189,7 +190,11 @@ export const toggleAdminQuestion = createServerFn({ method: "POST" })
   .inputValidator((input: { id: number; active: boolean }) => input)
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    await context.supabase.from("questions").update({ active: !data.active }).eq("id", data.id);
+    const { error } = await context.supabase
+      .from("questions")
+      .update({ active: !data.active })
+      .eq("id", data.id);
+    if (error) return { ok: false, error: "تعذر تحديث حالة السؤال" };
     return { ok: true };
   });
 
@@ -198,7 +203,8 @@ export const deleteAdminQuestion = createServerFn({ method: "POST" })
   .inputValidator((input: { id: number }) => input)
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    await context.supabase.from("questions").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("questions").delete().eq("id", data.id);
+    if (error) return { ok: false, error: "تعذر حذف السؤال" };
     return { ok: true };
   });
 
@@ -248,7 +254,10 @@ export const importAdminQuestions = createServerFn({ method: "POST" })
     }
 
     for (let i = 0; i < rows.length; i += 100) {
-      await context.supabase.from("questions").insert(rows.slice(i, i + 100));
+      const { error } = await context.supabase.from("questions").insert(rows.slice(i, i + 100));
+      if (error) {
+        return { ok: false, error: "تعذر استيراد بعض الأسئلة، تحقق من الصيغة وحاول مجدداً", imported: i, skipped };
+      }
     }
     return { ok: true, imported: rows.length, skipped };
   });
@@ -390,7 +399,8 @@ export const saveAdminExam = createServerFn({ method: "POST" })
 
     let examId = data.id ?? 0;
     if (examId > 0) {
-      await context.supabase.from("exams").update(values).eq("id", examId);
+      const { error } = await context.supabase.from("exams").update(values).eq("id", examId);
+      if (error) return { ok: false, error: "تعذر حفظ تعديلات الاختبار" };
     } else {
       const { data: created, error } = await context.supabase
         .from("exams")
@@ -402,10 +412,15 @@ export const saveAdminExam = createServerFn({ method: "POST" })
     }
 
     if (finalIds.length > 0) {
-      await context.supabase.from("exam_questions").delete().eq("exam_id", examId);
-      await context.supabase
+      const { error: delErr } = await context.supabase
+        .from("exam_questions")
+        .delete()
+        .eq("exam_id", examId);
+      if (delErr) return { ok: false, error: "تعذر تحديث أسئلة الاختبار" };
+      const { error: insErr } = await context.supabase
         .from("exam_questions")
         .insert(finalIds.map((qid, i) => ({ exam_id: examId, question_id: qid, position: i })));
+      if (insErr) return { ok: false, error: "تعذر ربط الأسئلة بالاختبار" };
     }
     return { ok: true };
   });
@@ -415,7 +430,11 @@ export const toggleAdminExam = createServerFn({ method: "POST" })
   .inputValidator((input: { id: number; published: boolean }) => input)
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    await context.supabase.from("exams").update({ published: !data.published }).eq("id", data.id);
+    const { error } = await context.supabase
+      .from("exams")
+      .update({ published: !data.published })
+      .eq("id", data.id);
+    if (error) return { ok: false, error: "تعذر تحديث حالة الاختبار" };
     return { ok: true };
   });
 
@@ -424,7 +443,8 @@ export const deleteAdminExam = createServerFn({ method: "POST" })
   .inputValidator((input: { id: number }) => input)
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    await context.supabase.from("exams").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("exams").delete().eq("id", data.id);
+    if (error) return { ok: false, error: "تعذر حذف الاختبار" };
     return { ok: true };
   });
 
@@ -494,9 +514,11 @@ export const saveAdminAnnouncement = createServerFn({ method: "POST" })
       sort_order: Math.trunc(Number(data.sortOrder) || 0),
     };
     if (data.id && data.id > 0) {
-      await context.supabase.from("announcements").update(values).eq("id", data.id);
+      const { error } = await context.supabase.from("announcements").update(values).eq("id", data.id);
+      if (error) return { ok: false, error: "تعذر حفظ التعديلات" };
     } else {
-      await context.supabase.from("announcements").insert(values);
+      const { error } = await context.supabase.from("announcements").insert(values);
+      if (error) return { ok: false, error: "تعذر إضافة العنصر" };
     }
     return { ok: true };
   });
@@ -506,10 +528,11 @@ export const toggleAdminAnnouncement = createServerFn({ method: "POST" })
   .inputValidator((input: { id: number; published: boolean }) => input)
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    await context.supabase
+    const { error } = await context.supabase
       .from("announcements")
       .update({ published: !data.published })
       .eq("id", data.id);
+    if (error) return { ok: false, error: "تعذر تحديث حالة الإعلان" };
     return { ok: true };
   });
 
@@ -518,7 +541,8 @@ export const deleteAdminAnnouncement = createServerFn({ method: "POST" })
   .inputValidator((input: { id: number }) => input)
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    await context.supabase.from("announcements").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("announcements").delete().eq("id", data.id);
+    if (error) return { ok: false, error: "تعذر حذف العنصر" };
     return { ok: true };
   });
 
@@ -572,7 +596,11 @@ export const toggleAdminStudent = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     if (data.id === context.userId) return { ok: false, error: "لا يمكنك تعطيل حسابك" };
-    await context.supabase.from("profiles").update({ active: !data.active }).eq("id", data.id);
+    const { error } = await context.supabase
+      .from("profiles")
+      .update({ active: !data.active })
+      .eq("id", data.id);
+    if (error) return { ok: false, error: "تعذر تحديث حالة الطالب" };
     return { ok: true };
   });
 
@@ -588,7 +616,7 @@ export const resetAdminStudentPassword = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.auth.admin.updateUserById(data.id, {
       password: data.password,
     });
-    if (error) return { ok: false, error: "تعذر تغيير كلمة المرور" };
+    if (error) return { ok: false, error: formatAuthError(error, "تعذر تغيير كلمة المرور") };
     return { ok: true };
   });
 
@@ -604,7 +632,8 @@ export const deleteAdminStudent = createServerFn({ method: "POST" })
       _role: "admin",
     });
     if (targetAdmin) return { ok: false, error: "لا يمكن حذف حساب مدير" };
-    await supabaseAdmin.auth.admin.deleteUser(data.id);
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(data.id);
+    if (error) return { ok: false, error: "تعذر حذف حساب الطالب" };
     return { ok: true };
   });
 
@@ -640,7 +669,8 @@ export const deleteAdminAttempt = createServerFn({ method: "POST" })
   .inputValidator((input: { id: number }) => input)
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    await context.supabase.from("attempts").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("attempts").delete().eq("id", data.id);
+    if (error) return { ok: false, error: "تعذر حذف المحاولة" };
     return { ok: true };
   });
 
@@ -658,7 +688,8 @@ export const saveAdminSettings = createServerFn({ method: "POST" })
       }
     }
     if (rows.length > 0) {
-      await context.supabase.from("settings").upsert(rows, { onConflict: "key" });
+      const { error } = await context.supabase.from("settings").upsert(rows, { onConflict: "key" });
+      if (error) return { ok: false, error: "تعذر حفظ الإعدادات" };
     }
     return { ok: true };
   });

@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { safeLinkUrl } from "@/lib/format";
 
 export interface Slide {
   id: number;
@@ -17,6 +18,7 @@ const GRADIENTS = [
 ];
 
 export function AdsCarousel({ slides }: { slides: Slide[] }) {
+  const navigate = useNavigate();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -38,7 +40,8 @@ export function AdsCarousel({ slides }: { slides: Slide[] }) {
     >
       <div className="relative h-[260px] sm:h-[320px] md:h-[360px]">
         {slides.map((s, i) => {
-          const external = Boolean(s.linkUrl && !s.linkUrl.startsWith("/"));
+          const safeUrl = safeLinkUrl(s.linkUrl);
+          const external = Boolean(safeUrl && !safeUrl.startsWith("/"));
           return (
             <div
               key={s.id}
@@ -58,15 +61,22 @@ export function AdsCarousel({ slides }: { slides: Slide[] }) {
                 <span className="badge w-fit bg-gold-500 text-brand-950">📢 إعلان</span>
                 <h3 className="text-2xl font-black leading-tight sm:text-3xl md:text-4xl">{s.title}</h3>
                 {s.body && <p className="line-clamp-3 text-sm leading-7 text-brand-100 sm:text-base">{s.body}</p>}
-                {s.linkUrl &&
+                {safeUrl &&
                   (external ? (
-                    <a href={s.linkUrl} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-1 w-fit">
+                    <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-1 w-fit">
                       {s.linkLabel || "اعرف المزيد"} ←
                     </a>
                   ) : (
-                    <Link to={s.linkUrl as "/" | "/exams" | "/training" | "/register" | "/bank"} className="btn btn-gold mt-1 w-fit">
+                    <a
+                      href={safeUrl}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        void navigate({ href: safeUrl });
+                      }}
+                      className="btn btn-gold mt-1 w-fit"
+                    >
                       {s.linkLabel || "اعرف المزيد"} ←
-                    </Link>
+                    </a>
                   ))}
               </div>
             </div>

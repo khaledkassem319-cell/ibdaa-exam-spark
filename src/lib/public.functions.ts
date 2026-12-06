@@ -76,6 +76,7 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (
 
 export const getCatalog = createServerFn({ method: "GET" }).handler(async (): Promise<CatalogTrack[]> => {
   const { createPublicServerClient } = await import("@/lib/supabase-public.server");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const supabase = createPublicServerClient();
   const [tracksRes, sectionsRes, examsRes, statsRes] = await Promise.all([
     supabase.from("tracks").select("*").order("sort_order", { ascending: true }),
@@ -85,7 +86,7 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async (): Pr
       .order("sort_order", { ascending: true })
       .order("id", { ascending: true }),
     supabase.from("exams").select("id, track_id").eq("published", true),
-    supabase.rpc("get_public_catalog_stats"),
+    supabaseAdmin.rpc("get_public_catalog_stats"),
   ]);
 
   const rpc = (statsRes.data ?? {}) as PublicStatsRpc;
@@ -163,9 +164,8 @@ export const getPublicAnnouncements = createServerFn({ method: "GET" }).handler(
 });
 
 export const getHomeStats = createServerFn({ method: "GET" }).handler(async (): Promise<HomeStats> => {
-  const { createPublicServerClient } = await import("@/lib/supabase-public.server");
-  const supabase = createPublicServerClient();
-  const { data } = await supabase.rpc("get_public_catalog_stats");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin.rpc("get_public_catalog_stats");
   const rpc = (data ?? {}) as PublicStatsRpc;
   return {
     questions: Number(rpc.totalQuestions ?? 0),

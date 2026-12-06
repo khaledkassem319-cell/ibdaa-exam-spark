@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AdsCarousel } from "@/components/AdsCarousel";
 import { LogoMark } from "@/components/Logo";
 import { SiteFrame } from "@/components/SiteFrame";
+import { safeLinkUrl } from "@/lib/format";
 import {
   announcementsQueryOptions,
   catalogQueryOptions,
@@ -284,11 +285,20 @@ function HomePage() {
                   <h3 className="text-lg font-black leading-snug text-brand-900">{a.title}</h3>
                   {a.studentName && <div className="mt-1 text-sm font-extrabold text-brand-600">{a.studentName}</div>}
                   {a.body && <p className="mt-2 text-sm leading-7 text-slate-600">{a.body}</p>}
-                  {a.linkUrl && (
-                    <a href={a.linkUrl} className="mt-3 inline-block text-sm font-black text-brand-600 hover:underline">
-                      {a.linkLabel || "التفاصيل"} ←
-                    </a>
-                  )}
+                  {(() => {
+                    const safeUrl = safeLinkUrl(a.linkUrl);
+                    if (!safeUrl) return null;
+                    const isExternal = !safeUrl.startsWith("/");
+                    return (
+                      <a
+                        href={safeUrl}
+                        {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        className="mt-3 inline-block text-sm font-black text-brand-600 hover:underline"
+                      >
+                        {a.linkLabel || "التفاصيل"} ←
+                      </a>
+                    );
+                  })()}
                 </div>
               </article>
             ))}

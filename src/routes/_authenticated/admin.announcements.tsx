@@ -112,14 +112,24 @@ function AdminAnnouncementsPage() {
   }
 
   async function handleToggle(id: number, cur: boolean) {
-    await toggleFn({ data: { id, published: cur } });
+    setError("");
+    const res = await toggleFn({ data: { id, published: cur } });
+    if (!res.ok) {
+      setError(res.error ?? "تعذر تحديث حالة العنصر");
+      return;
+    }
     await queryClient.invalidateQueries({ queryKey: ["admin-announcements"] });
     await queryClient.invalidateQueries({ queryKey: ["public-announcements"] });
   }
 
   async function handleDelete(id: number) {
     if (!window.confirm("حذف هذا العنصر؟")) return;
-    await deleteFn({ data: { id } });
+    setError("");
+    const res = await deleteFn({ data: { id } });
+    if (!res.ok) {
+      setError(res.error ?? "تعذر حذف العنصر");
+      return;
+    }
     setNotice("✓ تم الحذف");
     await queryClient.invalidateQueries({ queryKey: ["admin-announcements"] });
     await queryClient.invalidateQueries({ queryKey: ["public-announcements"] });

@@ -37,7 +37,7 @@ function RegisterPage() {
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => {
       if (data.user) {
-        void navigate({ to: (next || "/dashboard") as "/dashboard", replace: true });
+        void navigate({ href: next || "/dashboard", replace: true });
       }
     });
   }, [navigate, next]);

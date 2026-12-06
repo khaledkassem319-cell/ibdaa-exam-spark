@@ -88,6 +88,67 @@ export function safeNext(next: string | null | undefined, fallback: string): str
   return next;
 }
 
+export function safeLinkUrl(url: string | null | undefined): string | null {
+  const trimmed = url?.trim() ?? "";
+  if (!trimmed) return null;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.includes("\\")) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") return trimmed;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function formatAuthError(
+  err: { message?: string | undefined; code?: string | undefined } | null | undefined,
+  fallback: string,
+): string {
+  const code = (err?.code ?? "").toLowerCase();
+  const msg = (err?.message ?? "").toLowerCase();
+  if (
+    code === "weak_password" ||
+    msg.includes("weak") ||
+    msg.includes("easy to guess") ||
+    msg.includes("pwned")
+  ) {
+    return "كلمة المرور ضعيفة أو شائعة جداً — اختر كلمة مرور أقوى تحتوي على حروف وأرقام وتجنّب الأرقام المتسلسلة أو المتكررة.";
+  }
+  if (code === "same_password" || msg.includes("different from the old password")) {
+    return "يجب اختيار كلمة مرور جديدة مختلفة عن كلمة المرور السابقة.";
+  }
+  if (
+    code === "user_already_exists" ||
+    code === "email_exists" ||
+    msg.includes("already registered") ||
+    msg.includes("already exists")
+  ) {
+    return "هذا البريد الإلكتروني مسجّل مسبقاً، جرّب تسجيل الدخول.";
+  }
+  if (code === "email_not_confirmed" || msg.includes("email not confirmed")) {
+    return "يرجى تأكيد بريدك الإلكتروني أولاً عبر الرابط المرسل إلى بريدك ثم تسجيل الدخول.";
+  }
+  if (
+    code === "over_email_send_rate_limit" ||
+    code === "over_request_rate_limit" ||
+    msg.includes("rate limit") ||
+    msg.includes("too many requests") ||
+    msg.includes("for security purposes")
+  ) {
+    return "تم إرسال عدة محاولات متتالية، يرجى الانتظار دقيقة ثم المحاولة مرة أخرى.";
+  }
+  if (code === "invalid_credentials" || msg.includes("invalid login credentials")) {
+    return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+  }
+  if (code === "email_address_invalid" || msg.includes("invalid email")) {
+    return "صيغة البريد الإلكتروني غير صحيحة.";
+  }
+  return fallback;
+}
+
 export function toInt(v: string | number | null | undefined, fallback = 0): number {
   const n = Number(v);
   return Number.isFinite(n) ? Math.trunc(n) : fallback;

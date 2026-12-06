@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
-import { predictScore, safeNext, scoreTone } from "@/lib/format";
+import { formatAuthError, predictScore, safeLinkUrl, safeNext, scoreTone } from "@/lib/format";
 import { routeTree } from "@/routeTree.gen";
 
 describe("Migrated school testing platform routes and rules", () => {
@@ -58,5 +58,28 @@ describe("Migrated school testing platform routes and rules", () => {
     expect(scoreTone(75).label).toBe("جيد جداً");
     expect(scoreTone(55).label).toBe("مقبول");
     expect(scoreTone(40).label).toBe("يحتاج تحسين");
+  });
+
+  it("translates weak/pwned password and auth errors into clear Arabic messages", () => {
+    expect(
+      formatAuthError(
+        { code: "weak_password", message: "Password is known to be weak and easy to guess" },
+        "خطأ",
+      ),
+    ).toContain("ضعيفة");
+    expect(
+      formatAuthError({ code: "email_not_confirmed", message: "Email not confirmed" }, "خطأ"),
+    ).toContain("تأكيد بريدك");
+    expect(
+      formatAuthError({ code: "user_already_exists", message: "User already registered" }, "خطأ"),
+    ).toContain("مسجّل مسبقاً");
+  });
+
+  it("allows only safe relative or http(s) URLs in safeLinkUrl", () => {
+    expect(safeLinkUrl("/exams")).toBe("/exams");
+    expect(safeLinkUrl("/training?track=nafes")).toBe("/training?track=nafes");
+    expect(safeLinkUrl("https://example.com/news")).toBe("https://example.com/news");
+    expect(safeLinkUrl("javascript:alert(1)")).toBeNull();
+    expect(safeLinkUrl("//evil.example")).toBeNull();
   });
 });

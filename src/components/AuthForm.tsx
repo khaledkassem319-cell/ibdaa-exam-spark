@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getSessionProfile, requestMigratedAccountSetup } from "@/lib/auth.functions";
-import { safeNext } from "@/lib/format";
+import { formatAuthError, safeNext } from "@/lib/format";
 
 const GRADES = [
   "الصف الثالث الابتدائي",
@@ -92,7 +92,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
           password,
         });
         if (signInErr) {
-          setError("بيانات الدخول غير صحيحة");
+          setError(formatAuthError(signInErr, "بيانات الدخول غير صحيحة"));
           setPending(false);
           return;
         }
@@ -105,7 +105,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
         }
         queryClient.setQueryData(["session-user"], profile);
         const target = safeNext(next, profile?.role === "admin" ? "/admin" : "/dashboard");
-        await navigate({ to: target as "/dashboard" | "/admin", replace: true });
+        await navigate({ href: target, replace: true });
       } else {
         const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
           email: cleanEmail,
@@ -121,9 +121,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
         });
         if (signUpErr) {
           setError(
-            signUpErr.message.toLowerCase().includes("already")
-              ? "هذا البريد الإلكتروني مسجّل مسبقاً"
-              : "تعذر إنشاء الحساب، تأكد من البيانات وحاول مرة أخرى",
+            formatAuthError(signUpErr, "تعذر إنشاء الحساب، تأكد من البيانات وحاول مرة أخرى"),
           );
           setPending(false);
           return;
@@ -132,7 +130,14 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
           const profile = await getProfileFn();
           queryClient.setQueryData(["session-user"], profile);
           const target = safeNext(next, "/dashboard");
-          await navigate({ to: target as "/dashboard", replace: true });
+          await navigate({ href: target, replace: true });
+        } else if (
+          signUpData.user &&
+          Array.isArray(signUpData.user.identities) &&
+          signUpData.user.identities.length === 0
+        ) {
+          setError("هذا البريد الإلكتروني مسجّل مسبقاً، جرّب تسجيل الدخول.");
+          setPending(false);
         } else {
           setNotice(
             "تم إنشاء الحساب بنجاح! تفقد بريدك الإلكتروني لتأكيد عنوانك ثم سجّل الدخول.",
@@ -204,38 +209,45 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
         </div>
       )}
       {!firstLoginMode && (
-        <div className={isLogin ? "" : "grid gap-4 sm:grid-cols-2"}>
-          <div>
-            <label className="label" htmlFor="password">كلمة المرور</label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              required
-              dir="ltr"
-              className="input text-start"
-              placeholder="••••••••"
-              autoComplete={isLogin ? "current-password" : "new-password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          {!isLogin && (
+        <div>
+          <div className={isLogin ? "" : "grid gap-4 sm:grid-cols-2"}>
             <div>
-              <label className="label" htmlFor="confirm">تأكيد كلمة المرور</label>
+              <label className="label" htmlFor="password">كلمة المرور</label>
               <input
-                id="confirm"
-                name="confirm"
+                id="password"
+                name="password"
                 type="password"
                 required
                 dir="ltr"
                 className="input text-start"
                 placeholder="••••••••"
-                autoComplete="new-password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
+                autoComplete={isLogin ? "current-password" : "new-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
             </div>
+            {!isLogin && (
+              <div>
+                <label className="label" htmlFor="confirm">تأكيد كلمة المرور</label>
+                <input
+                  id="confirm"
+                  name="confirm"
+                  type="password"
+                  required
+                  dir="ltr"
+                  className="input text-start"
+                  placeholder="••••••••"
+                  autoComplete="new-password"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+          {!isLogin && (
+            <p className="mt-1.5 text-xs text-slate-500">
+              8 أحرف على الأقل، ويُفضّل مزج حروف وأرقام وتجنّب الكلمات الشائعة (مثل 12345678).
+            </p>
           )}
         </div>
       )}

@@ -25,23 +25,34 @@ export const Route = createFileRoute("/_authenticated/admin/questions/$id")({
   }),
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(catalogQueryOptions);
-    if (params.id === "new") return { isNew: true as const, id: 0 };
+    if (params.id === "new") return { isNew: true as const, id: 0, item: null };
     const num = Number(params.id);
     if (!Number.isInteger(num) || num <= 0) throw notFound();
-    const item = await context.queryClient.ensureQueryData(adminQuestionQueryOptions(num));
+    const item = await context.queryClient.fetchQuery(adminQuestionQueryOptions(num));
     if (!item) throw notFound();
-    return { isNew: false as const, id: num };
+    return { isNew: false as const, id: num, item };
   },
   component: AdminQuestionFormPage,
 });
 
 function AdminQuestionFormPage() {
-  const { isNew, id } = Route.useLoaderData();
+  const { isNew, id, item } = Route.useLoaderData();
+  return <AdminQuestionFormInner key={isNew ? "new" : String(id)} isNew={isNew} id={id} item={item} />;
+}
+
+function AdminQuestionFormInner({
+  isNew,
+  id,
+  item,
+}: {
+  isNew: boolean;
+  id: number;
+  item: Awaited<ReturnType<typeof getAdminQuestionById>>;
+}) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const saveFn = useServerFn(saveAdminQuestion);
   const { data: catalog } = useSuspenseQuery(catalogQueryOptions);
-  const item = isNew ? null : queryClient.getQueryData<Awaited<ReturnType<typeof getAdminQuestionById>>>(["admin-question", id]) ?? null;
 
   const [sectionId, setSectionId] = useState(item?.sectionId ? String(item.sectionId) : "");
   const [difficulty, setDifficulty] = useState(item?.difficulty ?? "medium");
@@ -83,8 +94,13 @@ function AdminQuestionFormPage() {
       setError(res.error ?? "تعذر حفظ السؤال");
       return;
     }
+    if (!isNew) {
+      await queryClient.invalidateQueries({ queryKey: ["admin-question", id] });
+    }
     await queryClient.invalidateQueries({ queryKey: ["admin-questions"] });
     await queryClient.invalidateQueries({ queryKey: ["catalog"] });
+    await queryClient.invalidateQueries({ queryKey: ["home-stats"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
     void navigate({ to: "/admin/questions", search: { saved: "1" } });
   }
 

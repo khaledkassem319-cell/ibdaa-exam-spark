@@ -29,13 +29,19 @@ function AdminSettingsPage() {
   const [form, setForm] = useState<SiteSettings>(initial);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
     setSaved(false);
-    await saveFn({ data: form });
+    setError("");
+    const res = await saveFn({ data: form });
     setSaving(false);
+    if (!res.ok) {
+      setError(res.error ?? "تعذر حفظ الإعدادات");
+      return;
+    }
     setSaved(true);
     await queryClient.invalidateQueries({ queryKey: ["site-settings"] });
   }
@@ -48,6 +54,7 @@ function AdminSettingsPage() {
       <h1 className="text-3xl font-black text-brand-900">الهوية والإعدادات</h1>
       <p className="mb-6 mt-1 text-slate-500">تحكّم في هوية المدرسة وعناوين الواجهة وبيانات التواصل.</p>
       {saved && <div className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">✓ تم حفظ الإعدادات</div>}
+      {error && <div role="alert" className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">{error}</div>}
 
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
         <div className="card space-y-5 p-6 sm:p-8">

@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { SiteFrame } from "@/components/SiteFrame";
 import { supabase } from "@/integrations/supabase/client";
+import { formatAuthError } from "@/lib/format";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
@@ -41,7 +42,9 @@ function ResetPasswordPage() {
     const { error: err } = await supabase.auth.updateUser({ password });
     setPending(false);
     if (err) {
-      setError("تعذر تحديث كلمة المرور. تأكد من فتح الرابط من بريدك الإلكتروني.");
+      setError(
+        formatAuthError(err, "تعذر تحديث كلمة المرور. تأكد من فتح الرابط من بريدك الإلكتروني."),
+      );
       return;
     }
     setDone(true);
@@ -75,6 +78,9 @@ function ResetPasswordPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
+                <p className="mt-1.5 text-xs text-slate-500">
+                  8 أحرف على الأقل، ويُفضّل مزج حروف وأرقام وتجنّب الأرقام المتسلسلة أو المتكررة.
+                </p>
               </div>
               <div>
                 <label className="label" htmlFor="confirm-password">تأكيد كلمة المرور</label>

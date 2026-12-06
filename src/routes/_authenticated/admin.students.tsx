@@ -39,27 +39,36 @@ function AdminStudentsPage() {
   const deleteFn = useServerFn(deleteAdminStudent);
   const { data: rows } = useSuspenseQuery(adminStudentsQueryOptions);
 
-  const [pwById, setPwById] = useState<Record<string, string>>({});
+  const [resetTarget, setResetTarget] = useState<{ id: string; name: string } | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [resetting, setResetting] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   async function handleToggle(id: string, active: boolean) {
     setError("");
-    await toggleFn({ data: { id, active } });
+    const res = await toggleFn({ data: { id, active } });
+    if (!res.ok) {
+      setError(res.error ?? "تعذر تحديث حالة الطالب");
+      return;
+    }
     await queryClient.invalidateQueries({ queryKey: ["admin-students"] });
   }
 
-  async function handleReset(id: string) {
+  async function handleReset() {
+    if (!resetTarget) return;
     setError("");
     setNotice("");
-    const password = pwById[id] ?? "";
-    const res = await resetFn({ data: { id, password } });
+    setResetting(true);
+    const res = await resetFn({ data: { id: resetTarget.id, password: newPassword } });
+    setResetting(false);
     if (!res.ok) {
       setError(res.error ?? "تعذر تغيير كلمة المرور");
       return;
     }
-    setPwById((p) => ({ ...p, [id]: "" }));
-    setNotice("✓ تم تغيير كلمة المرور");
+    setNewPassword("");
+    setResetTarget(null);
+    setNotice(`✓ تم تغيير كلمة المرور للطالب ${resetTarget.name}`);
   }
 
   async function handleDelete(id: string) {
@@ -117,23 +126,17 @@ function AdminStudentsPage() {
                 </td>
                 <td className="td">
                   <div className="flex items-center gap-2">
-                    <details className="relative">
-                      <summary className="btn btn-outline btn-sm list-none">كلمة المرور</summary>
-                      <div className="absolute end-0 z-10 mt-2 flex w-64 gap-2 rounded-xl border border-brand-100 bg-card p-3 shadow-xl">
-                        <input
-                          type="text"
-                          dir="ltr"
-                          minLength={8}
-                          placeholder="كلمة جديدة (8+)"
-                          className="input py-1.5"
-                          value={pwById[u.id] ?? ""}
-                          onChange={(e) => setPwById((p) => ({ ...p, [u.id]: e.target.value }))}
-                        />
-                        <button type="button" onClick={() => void handleReset(u.id)} className="btn btn-primary btn-sm">
-                          حفظ
-                        </button>
-                      </div>
-                    </details>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetTarget({ id: u.id, name: u.name });
+                        setNewPassword("");
+                        setError("");
+                      }}
+                      className="btn btn-outline btn-sm"
+                    >
+                      كلمة المرور
+                    </button>
                     <button type="button" onClick={() => void handleDelete(u.id)} className="btn btn-danger btn-sm">
                       حذف
                     </button>
@@ -144,6 +147,50 @@ function AdminStudentsPage() {
           </tbody>
         </table>
       </div>
+
+      {resetTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reset-pw-title"
+        >
+          <div className="card w-full max-w-md p-6">
+            <h2 id="reset-pw-title" className="text-lg font-black text-brand-900">
+              تغيير كلمة المرور — {resetTarget.name}
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              اختر كلمة مرور من 8 أحرف على الأقل تتضمن حروفاً وأرقاماً.
+            </p>
+            <input
+              type="text"
+              dir="ltr"
+              minLength={8}
+              placeholder="كلمة المرور الجديدة"
+              className="input mt-4 text-start"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+            />
+            <div className="mt-5 flex gap-3">
+              <button
+                type="button"
+                onClick={() => void handleReset()}
+                disabled={resetting}
+                className="btn btn-primary flex-1"
+              >
+                {resetting ? "جارٍ الحفظ..." : "حفظ كلمة المرور"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setResetTarget(null)}
+                className="btn btn-outline flex-1"
+              >
+                إلغاء
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

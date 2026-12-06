@@ -32,10 +32,22 @@ function AdminLayout() {
   const { data: s } = useSuspenseQuery(settingsQueryOptions);
 
   async function handleSignOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
     await supabase.auth.signOut();
-    void navigate({ to: "/", replace: true });
+    queryClient.setQueryData(["session-user"], null);
+    await navigate({ to: "/", replace: true });
+    queryClient.removeQueries({
+      predicate: (q) => {
+        const k = String(q.queryKey[0] ?? "");
+        return (
+          k.startsWith("admin-") ||
+          k === "student-dashboard" ||
+          k === "my-exam-attempts" ||
+          k === "attempt-runner" ||
+          k === "attempt-result" ||
+          k === "question-bank"
+        );
+      },
+    });
   }
 
   return (

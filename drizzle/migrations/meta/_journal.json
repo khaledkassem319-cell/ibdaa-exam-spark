@@ -29,6 +29,13 @@
       "when": 1796584805762,
       "tag": "0003_harden_triggers_and_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796586061651,
+      "tag": "0004_tighten_rls_and_rpc_access",
+      "breakpoints": true
     }
   ]
 }

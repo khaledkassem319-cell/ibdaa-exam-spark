@@ -50,7 +50,7 @@ function AuthCallbackPage() {
         type === "recovery" || next === "/reset-password"
           ? "/reset-password"
           : safeNext(next, "/dashboard");
-      await navigate({ to: target as "/dashboard" | "/reset-password", replace: true });
+      await navigate({ href: target, replace: true });
     }
     void finish();
   }, [code, navigate, next, type]);

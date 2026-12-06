@@ -1,6 +1,7 @@
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { deleteAdminAttempt, getAdminResults } from "@/lib/admin.functions";
 import { fmtDate, fmtDuration, scoreTone } from "@/lib/format";
 
@@ -30,17 +31,30 @@ function AdminResultsPage() {
   const queryClient = useQueryClient();
   const deleteFn = useServerFn(deleteAdminAttempt);
   const { data: rows } = useSuspenseQuery(adminResultsQueryOptions);
+  const [error, setError] = useState("");
 
   async function handleDelete(id: number) {
     if (!window.confirm("حذف هذه المحاولة؟")) return;
-    await deleteFn({ data: { id } });
+    setError("");
+    const res = await deleteFn({ data: { id } });
+    if (!res.ok) {
+      setError(res.error ?? "تعذر حذف المحاولة");
+      return;
+    }
     await queryClient.invalidateQueries({ queryKey: ["admin-results"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
+    await queryClient.invalidateQueries({ queryKey: ["home-stats"] });
   }
 
   return (
     <div className="mx-auto max-w-6xl">
       <h1 className="text-3xl font-black text-brand-900">نتائج الطلاب</h1>
       <p className="mb-6 mt-1 text-slate-500">آخر {rows.length} محاولة.</p>
+      {error && (
+        <div role="alert" className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
+          {error}
+        </div>
+      )}
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[900px]">
           <thead>
