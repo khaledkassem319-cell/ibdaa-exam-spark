@@ -37,6 +37,22 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  --font-sans: "Cairo", "Tajawal", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+  --color-gold-300: var(--gold-300);
+  --color-gold-400: var(--gold-400);
+  --color-gold-500: var(--gold-500);
+  --color-gold-600: var(--gold-600);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -74,25 +90,40 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --brand-50: oklch(0.976 0.011 258);
+  --brand-100: oklch(0.952 0.022 257);
+  --brand-200: oklch(0.896 0.046 257);
+  --brand-300: oklch(0.818 0.078 256);
+  --brand-400: oklch(0.696 0.124 256);
+  --brand-500: oklch(0.556 0.172 259);
+  --brand-600: oklch(0.506 0.188 261);
+  --brand-700: oklch(0.428 0.184 263);
+  --brand-800: oklch(0.334 0.165 266);
+  --brand-900: oklch(0.258 0.142 268);
+  --brand-950: oklch(0.184 0.114 270);
+  --gold-300: oklch(0.896 0.126 88);
+  --gold-400: oklch(0.854 0.156 85);
+  --gold-500: oklch(0.796 0.168 82);
+  --gold-600: oklch(0.716 0.152 80);
+  --background: var(--brand-50);
+  --foreground: oklch(0.215 0.072 268);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: oklch(0.215 0.072 268);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.215 0.072 268);
+  --primary: var(--brand-900);
   --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
+  --secondary: var(--brand-100);
+  --secondary-foreground: var(--brand-900);
+  --muted: var(--brand-100);
   --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
+  --accent: var(--brand-100);
+  --accent-foreground: var(--brand-900);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --border: var(--brand-100);
+  --input: var(--brand-200);
+  --ring: var(--brand-400);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -149,8 +180,119 @@
     border-color: var(--color-border);
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
+    font-family: var(--font-sans);
     background-color: var(--color-background);
     color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--brand-500);
+    color: var(--primary-foreground);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer;
+  }
+  .btn-primary {
+    @apply bg-brand-900 text-primary-foreground shadow-md shadow-brand-900/20 hover:bg-brand-800 hover:-translate-y-0.5;
+  }
+  .btn-blue {
+    @apply bg-brand-500 text-primary-foreground shadow-md shadow-brand-500/30 hover:bg-brand-600 hover:-translate-y-0.5;
+  }
+  .btn-gold {
+    @apply bg-gold-500 text-brand-950 shadow-md shadow-gold-500/30 hover:bg-gold-400 hover:-translate-y-0.5;
+  }
+  .btn-outline {
+    @apply border-2 border-brand-200 bg-card text-brand-900 hover:border-brand-400 hover:bg-brand-50;
+  }
+  .btn-ghost {
+    @apply text-brand-800 hover:bg-brand-100;
+  }
+  .btn-danger {
+    @apply bg-destructive text-destructive-foreground hover:opacity-90;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs rounded-lg;
+  }
+  .card {
+    @apply rounded-2xl border border-brand-100 bg-card shadow-sm shadow-brand-900/5;
+  }
+  .input {
+    @apply w-full rounded-xl border-2 border-brand-100 bg-card px-4 py-2.5 text-sm text-brand-950 placeholder:text-slate-400 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-bold text-brand-900;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold;
+  }
+  .th {
+    @apply bg-brand-50 px-4 py-3 text-start text-xs font-extrabold text-brand-900 whitespace-nowrap;
+  }
+  .td {
+    @apply px-4 py-3 text-sm align-middle border-t border-brand-50;
+  }
+}
+
+.hero-bg {
+  background:
+    radial-gradient(1200px 500px at 85% -10%, oklch(0.556 0.172 259 / 0.55), transparent 60%),
+    radial-gradient(900px 400px at 0% 100%, oklch(0.696 0.124 256 / 0.35), transparent 60%),
+    linear-gradient(135deg, var(--brand-950) 0%, var(--brand-900) 55%, var(--brand-800) 100%);
+}
+
+.dots-bg {
+  background-image: radial-gradient(oklch(1 0 0 / 0.18) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: marquee 45s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up {
+  animation: fade-up 0.6s ease both;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: oklch(1 0 0);
   }
 }

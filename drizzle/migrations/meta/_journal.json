@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796583580986,
+      "tag": "0000_create_school_testing_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796583761712,
+      "tag": "0001_seed_catalog_part1",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796583897267,
+      "tag": "0002_seed_catalog_part2",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796584805762,
+      "tag": "0003_harden_triggers_and_indexes",
+      "breakpoints": true
+    }
+  ]
+}
