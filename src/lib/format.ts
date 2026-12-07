@@ -140,6 +140,12 @@ export function formatAuthError(
   ) {
     return "تم إرسال عدة محاولات متتالية، يرجى الانتظار دقيقة ثم المحاولة مرة أخرى.";
   }
+  if (msg.includes("email address is not allowed") || msg.includes("cannot receive email")) {
+    return "هذا البريد الإلكتروني غير صالح لاستقبال الرسائل، تأكد من كتابته بشكل صحيح (مثل gmail.com).";
+  }
+  if (code === "email_provider_disabled" || code === "signup_disabled") {
+    return "التسجيل متوقف مؤقتاً، يرجى التواصل مع إدارة المدرسة.";
+  }
   if (code === "invalid_credentials" || msg.includes("invalid login credentials")) {
     return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
   }
