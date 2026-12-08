@@ -280,6 +280,7 @@ export type Database = {
       profiles: {
         Row: {
           active: boolean
+          banned: boolean
           created_at: string
           email: string
           grade: string | null
@@ -291,6 +292,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          banned?: boolean
           created_at?: string
           email: string
           grade?: string | null
@@ -301,6 +303,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          banned?: boolean
           created_at?: string
           email?: string
           grade?: string | null

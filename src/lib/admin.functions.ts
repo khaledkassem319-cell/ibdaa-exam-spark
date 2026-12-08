@@ -583,6 +583,8 @@ export const getAdminStudents = createServerFn({ method: "GET" })
           email: u.email,
           grade: u.grade,
           active: u.active,
+          banned: u.banned,
+          status: (u.banned ? "banned" : u.active ? "active" : "suspended") as StudentStatus,
           createdAt: u.created_at,
           attempts: st?.count ?? 0,
           avg: st && st.count > 0 ? st.sum / st.count : 0,
@@ -601,6 +603,73 @@ export const toggleAdminStudent = createServerFn({ method: "POST" })
       .update({ active: !data.active })
       .eq("id", data.id);
     if (error) return { ok: false, error: "تعذر تحديث حالة الطالب" };
+    return { ok: true };
+  });
+
+type StudentStatus = "active" | "suspended" | "banned";
+
+export const setAdminStudentStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string; status: StudentStatus }) => {
+    if (!["active", "suspended", "banned"].includes(input.status)) throw new Error("Invalid status");
+    return input;
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    if (data.id === context.userId) return { ok: false, error: "لا يمكنك تغيير حالة حسابك" };
+    const { data: targetAdmin } = await context.supabase.rpc("has_role", { _user_id: data.id, _role: "admin" });
+    if (targetAdmin) return { ok: false, error: "لا يمكن تغيير حالة حساب مدير" };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: banErr } = await supabaseAdmin.auth.admin.updateUserById(data.id, {
+      ban_duration: data.status === "banned" ? "876000h" : "none",
+    });
+    if (banErr) return { ok: false, error: "تعذر تحديث حالة الحساب" };
+    const { error } = await context.supabase
+      .from("profiles")
+      .update({ active: data.status === "active", banned: data.status === "banned" })
+      .eq("id", data.id);
+    if (error) return { ok: false, error: "تعذر تحديث حالة الحساب" };
+    return { ok: true };
+  });
+
+export const createAdminStudent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (input: { name: string; email: string; password: string; grade?: string; phone?: string; status: StudentStatus }) => ({
+      name: String(input.name ?? "").trim(),
+      email: String(input.email ?? "").trim().toLowerCase(),
+      password: String(input.password ?? ""),
+      grade: input.grade?.trim() || undefined,
+      phone: input.phone?.trim() || undefined,
+      status: (["active", "suspended", "banned"].includes(input.status) ? input.status : "active") as StudentStatus,
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    if (!data.name) return { ok: false, error: "اسم الطالب مطلوب" };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return { ok: false, error: "البريد الإلكتروني غير صحيح" };
+    if (data.password.length < 8) return { ok: false, error: "كلمة المرور يجب ألا تقل عن 8 أحرف" };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
+      email: data.email,
+      password: data.password,
+      email_confirm: true,
+      user_metadata: { name: data.name, grade: data.grade, phone: data.phone },
+      ...(data.status === "banned" ? { ban_duration: "876000h" } : {}),
+    });
+    if (error || !created.user) return { ok: false, error: formatAuthError(error, "تعذر إنشاء الحساب") };
+    const id = created.user.id;
+    await supabaseAdmin
+      .from("profiles")
+      .upsert({
+        id,
+        name: data.name,
+        email: data.email,
+        grade: data.grade ?? null,
+        phone: data.phone ?? null,
+        active: data.status === "active",
+        banned: data.status === "banned",
+      });
     return { ok: true };
   });
 

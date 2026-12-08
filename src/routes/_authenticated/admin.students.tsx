@@ -1,12 +1,13 @@
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   deleteAdminStudent,
   getAdminStudents,
+  createAdminStudent,
   resetAdminStudentPassword,
-  toggleAdminStudent,
+  setAdminStudentStatus,
 } from "@/lib/admin.functions";
 import { fmtShortDate } from "@/lib/format";
 
@@ -32,9 +33,20 @@ export const Route = createFileRoute("/_authenticated/admin/students")({
   component: AdminStudentsPage,
 });
 
+type Status = "active" | "suspended" | "banned";
+const STATUS_TONE: Record<Status, string> = {
+  active: "bg-emerald-100 text-emerald-700",
+  suspended: "bg-amber-100 text-amber-800",
+  banned: "bg-rose-100 text-rose-700",
+};
+
 function AdminStudentsPage() {
   const queryClient = useQueryClient();
-  const toggleFn = useServerFn(toggleAdminStudent);
+  const statusFn = useServerFn(setAdminStudentStatus);
+  const createFn = useServerFn(createAdminStudent);
+  const [showCreate, setShowCreate] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", password: "", grade: "", phone: "", status: "active" as Status });
   const resetFn = useServerFn(resetAdminStudentPassword);
   const deleteFn = useServerFn(deleteAdminStudent);
   const { data: rows } = useSuspenseQuery(adminStudentsQueryOptions);
@@ -45,9 +57,27 @@ function AdminStudentsPage() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
-  async function handleToggle(id: string, active: boolean) {
+  async function handleCreate(e: FormEvent) {
+    e.preventDefault();
     setError("");
-    const res = await toggleFn({ data: { id, active } });
+    setNotice("");
+    setCreating(true);
+    const res = await createFn({ data: form });
+    setCreating(false);
+    if (!res.ok) {
+      setError(res.error ?? "تعذر إنشاء الحساب");
+      return;
+    }
+    setNotice(`✓ تم إنشاء حساب الطالب ${form.name}`);
+    setForm({ name: "", email: "", password: "", grade: "", phone: "", status: "active" });
+    setShowCreate(false);
+    await queryClient.invalidateQueries({ queryKey: ["admin-students"] });
+  }
+
+  async function handleStatus(id: string, status: Status) {
+    setError("");
+    setNotice("");
+    const res = await statusFn({ data: { id, status } });
     if (!res.ok) {
       setError(res.error ?? "تعذر تحديث حالة الطالب");
       return;
@@ -85,8 +115,47 @@ function AdminStudentsPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="text-3xl font-black text-brand-900">الطلاب</h1>
-      <p className="mb-6 mt-1 text-slate-500">{rows.length} طالب مسجّل</p>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-black text-brand-900">الطلاب</h1>
+          <p className="mt-1 text-slate-500">{rows.length} طالب مسجّل</p>
+        </div>
+        <button type="button" onClick={() => setShowCreate((v) => !v)} className="btn btn-primary">
+          {showCreate ? "إغلاق" : "+ إنشاء حساب طالب"}
+        </button>
+      </div>
+      {showCreate && (
+        <form onSubmit={(e) => void handleCreate(e)} className="card mb-6 grid gap-3 p-6 sm:grid-cols-2">
+          <h2 className="text-lg font-black text-brand-900 sm:col-span-2">حساب طالب جديد</h2>
+          <label className="text-sm font-bold">الاسم
+            <input required className="input mt-1" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          </label>
+          <label className="text-sm font-bold">البريد الإلكتروني
+            <input required type="email" dir="ltr" className="input mt-1 text-start" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          </label>
+          <label className="text-sm font-bold">كلمة المرور
+            <input required minLength={8} type="text" dir="ltr" className="input mt-1 text-start" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          </label>
+          <label className="text-sm font-bold">الصف
+            <input className="input mt-1" value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })} />
+          </label>
+          <label className="text-sm font-bold">الجوال
+            <input dir="ltr" className="input mt-1 text-start" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+          </label>
+          <label className="text-sm font-bold">حالة الحساب
+            <select className="input mt-1" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Status })}>
+              <option value="active">مفعّل</option>
+              <option value="suspended">معلّق</option>
+              <option value="banned">محظور</option>
+            </select>
+          </label>
+          <div className="sm:col-span-2">
+            <button type="submit" disabled={creating} className="btn btn-primary">
+              {creating ? "جارٍ الإنشاء..." : "إنشاء الحساب"}
+            </button>
+          </div>
+        </form>
+      )}
       {notice && <div className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">{notice}</div>}
       {error && <div className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">{error}</div>}
 
@@ -116,13 +185,16 @@ function AdminStudentsPage() {
                 <td className="td">{u.attempts}</td>
                 <td className="td font-bold">{u.attempts ? `${Math.round(u.avg)}%` : "—"}</td>
                 <td className="td">
-                  <button
-                    type="button"
-                    onClick={() => void handleToggle(u.id, u.active)}
-                    className={`badge cursor-pointer ${u.active ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}
+                  <select
+                    aria-label={`حالة حساب ${u.name}`}
+                    value={u.status}
+                    onChange={(e) => void handleStatus(u.id, e.target.value as Status)}
+                    className={`badge cursor-pointer border-0 ${STATUS_TONE[u.status]}`}
                   >
-                    {u.active ? "نشط" : "موقوف"}
-                  </button>
+                    <option value="active">مفعّل</option>
+                    <option value="suspended">معلّق</option>
+                    <option value="banned">محظور</option>
+                  </select>
                 </td>
                 <td className="td">
                   <div className="flex items-center gap-2">

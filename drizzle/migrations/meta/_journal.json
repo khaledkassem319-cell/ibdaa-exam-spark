@@ -43,6 +43,13 @@
       "when": 1796734954695,
       "tag": "0005_grant_school_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796738161354,
+      "tag": "0006_add_student_banned",
+      "breakpoints": true
     }
   ]
 }
