@@ -36,6 +36,13 @@
       "when": 1796586061651,
       "tag": "0004_tighten_rls_and_rpc_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796734954695,
+      "tag": "0005_grant_school_admin",
+      "breakpoints": true
     }
   ]
 }
