@@ -18,6 +18,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBankRouteImport } from './routes/_authenticated/bank'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedSupervisorRouteImport } from './routes/_authenticated/supervisor'
 import { Route as AuthenticatedTrainingRouteImport } from './routes/_authenticated/training'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
@@ -29,14 +30,19 @@ import { Route as AuthenticatedAdminAnnouncementsRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminResultsRouteImport } from './routes/_authenticated/admin.results'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminStudentsRouteImport } from './routes/_authenticated/admin.students'
+import { Route as AuthenticatedAdminSupervisorsRouteImport } from './routes/_authenticated/admin.supervisors'
 import { Route as AuthenticatedAttemptIdRouteImport } from './routes/_authenticated/attempt.$id'
 import { Route as AuthenticatedResultsIdRouteImport } from './routes/_authenticated/results.$id'
+import { Route as AuthenticatedSupervisorIndexRouteImport } from './routes/_authenticated/supervisor.index'
+import { Route as AuthenticatedSupervisorZoomRouteImport } from './routes/_authenticated/supervisor.zoom'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as AuthenticatedAdminExamsIndexRouteImport } from './routes/_authenticated/admin.exams.index'
 import { Route as AuthenticatedAdminExamsIdRouteImport } from './routes/_authenticated/admin.exams.$id'
 import { Route as AuthenticatedAdminQuestionsIndexRouteImport } from './routes/_authenticated/admin.questions.index'
 import { Route as AuthenticatedAdminQuestionsIdRouteImport } from './routes/_authenticated/admin.questions.$id'
 import { Route as AuthenticatedAdminQuestionsImportRouteImport } from './routes/_authenticated/admin.questions.import'
+import { Route as AuthenticatedSupervisorExamsIndexRouteImport } from './routes/_authenticated/supervisor.exams.index'
+import { Route as AuthenticatedSupervisorExamsNewRouteImport } from './routes/_authenticated/supervisor.exams.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -80,6 +86,11 @@ const AuthenticatedBankRoute = AuthenticatedBankRouteImport.update({
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSupervisorRoute = AuthenticatedSupervisorRouteImport.update({
+  id: '/supervisor',
+  path: '/supervisor',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedTrainingRoute = AuthenticatedTrainingRouteImport.update({
@@ -141,6 +152,12 @@ const AuthenticatedAdminStudentsRoute =
     path: '/students',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminSupervisorsRoute =
+  AuthenticatedAdminSupervisorsRouteImport.update({
+    id: '/supervisors',
+    path: '/supervisors',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAttemptIdRoute = AuthenticatedAttemptIdRouteImport.update({
   id: '/attempt/$id',
   path: '/attempt/$id',
@@ -151,6 +168,18 @@ const AuthenticatedResultsIdRoute = AuthenticatedResultsIdRouteImport.update({
   path: '/results/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSupervisorIndexRoute =
+  AuthenticatedSupervisorIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedSupervisorRoute,
+  } as any)
+const AuthenticatedSupervisorZoomRoute =
+  AuthenticatedSupervisorZoomRouteImport.update({
+    id: '/zoom',
+    path: '/zoom',
+    getParentRoute: () => AuthenticatedSupervisorRoute,
+  } as any)
 const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   id: '/api/public/health',
   path: '/api/public/health',
@@ -186,6 +215,18 @@ const AuthenticatedAdminQuestionsImportRoute =
     path: '/questions/import',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedSupervisorExamsIndexRoute =
+  AuthenticatedSupervisorExamsIndexRouteImport.update({
+    id: '/exams/',
+    path: '/exams/',
+    getParentRoute: () => AuthenticatedSupervisorRoute,
+  } as any)
+const AuthenticatedSupervisorExamsNewRoute =
+  AuthenticatedSupervisorExamsNewRouteImport.update({
+    id: '/exams/new',
+    path: '/exams/new',
+    getParentRoute: () => AuthenticatedSupervisorRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -196,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/bank': typeof AuthenticatedBankRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/supervisor': typeof AuthenticatedSupervisorRouteWithChildren
   '/training': typeof AuthenticatedTrainingRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -206,15 +248,20 @@ export interface FileRoutesByFullPath {
   '/admin/results': typeof AuthenticatedAdminResultsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/students': typeof AuthenticatedAdminStudentsRoute
+  '/admin/supervisors': typeof AuthenticatedAdminSupervisorsRoute
   '/attempt/$id': typeof AuthenticatedAttemptIdRoute
   '/results/$id': typeof AuthenticatedResultsIdRoute
+  '/supervisor/zoom': typeof AuthenticatedSupervisorZoomRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/supervisor/': typeof AuthenticatedSupervisorIndexRoute
   '/admin/exams/$id': typeof AuthenticatedAdminExamsIdRoute
   '/admin/questions/$id': typeof AuthenticatedAdminQuestionsIdRoute
   '/admin/questions/import': typeof AuthenticatedAdminQuestionsImportRoute
+  '/supervisor/exams/new': typeof AuthenticatedSupervisorExamsNewRoute
   '/admin/exams/': typeof AuthenticatedAdminExamsIndexRoute
   '/admin/questions/': typeof AuthenticatedAdminQuestionsIndexRoute
+  '/supervisor/exams/': typeof AuthenticatedSupervisorExamsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -234,15 +281,20 @@ export interface FileRoutesByTo {
   '/admin/results': typeof AuthenticatedAdminResultsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/students': typeof AuthenticatedAdminStudentsRoute
+  '/admin/supervisors': typeof AuthenticatedAdminSupervisorsRoute
   '/attempt/$id': typeof AuthenticatedAttemptIdRoute
   '/results/$id': typeof AuthenticatedResultsIdRoute
+  '/supervisor/zoom': typeof AuthenticatedSupervisorZoomRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/supervisor': typeof AuthenticatedSupervisorIndexRoute
   '/admin/exams/$id': typeof AuthenticatedAdminExamsIdRoute
   '/admin/questions/$id': typeof AuthenticatedAdminQuestionsIdRoute
   '/admin/questions/import': typeof AuthenticatedAdminQuestionsImportRoute
+  '/supervisor/exams/new': typeof AuthenticatedSupervisorExamsNewRoute
   '/admin/exams': typeof AuthenticatedAdminExamsIndexRoute
   '/admin/questions': typeof AuthenticatedAdminQuestionsIndexRoute
+  '/supervisor/exams': typeof AuthenticatedSupervisorExamsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -255,6 +307,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/bank': typeof AuthenticatedBankRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/supervisor': typeof AuthenticatedSupervisorRouteWithChildren
   '/_authenticated/training': typeof AuthenticatedTrainingRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -265,15 +318,20 @@ export interface FileRoutesById {
   '/_authenticated/admin/results': typeof AuthenticatedAdminResultsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/students': typeof AuthenticatedAdminStudentsRoute
+  '/_authenticated/admin/supervisors': typeof AuthenticatedAdminSupervisorsRoute
   '/_authenticated/attempt/$id': typeof AuthenticatedAttemptIdRoute
   '/_authenticated/results/$id': typeof AuthenticatedResultsIdRoute
+  '/_authenticated/supervisor/zoom': typeof AuthenticatedSupervisorZoomRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/supervisor/': typeof AuthenticatedSupervisorIndexRoute
   '/_authenticated/admin/exams/$id': typeof AuthenticatedAdminExamsIdRoute
   '/_authenticated/admin/questions/$id': typeof AuthenticatedAdminQuestionsIdRoute
   '/_authenticated/admin/questions/import': typeof AuthenticatedAdminQuestionsImportRoute
+  '/_authenticated/supervisor/exams/new': typeof AuthenticatedSupervisorExamsNewRoute
   '/_authenticated/admin/exams/': typeof AuthenticatedAdminExamsIndexRoute
   '/_authenticated/admin/questions/': typeof AuthenticatedAdminQuestionsIndexRoute
+  '/_authenticated/supervisor/exams/': typeof AuthenticatedSupervisorExamsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -286,6 +344,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/bank'
     | '/dashboard'
+    | '/supervisor'
     | '/training'
     | '/api/health'
     | '/auth/callback'
@@ -296,15 +355,20 @@ export interface FileRouteTypes {
     | '/admin/results'
     | '/admin/settings'
     | '/admin/students'
+    | '/admin/supervisors'
     | '/attempt/$id'
     | '/results/$id'
+    | '/supervisor/zoom'
     | '/api/public/health'
     | '/admin/'
+    | '/supervisor/'
     | '/admin/exams/$id'
     | '/admin/questions/$id'
     | '/admin/questions/import'
+    | '/supervisor/exams/new'
     | '/admin/exams/'
     | '/admin/questions/'
+    | '/supervisor/exams/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -324,15 +388,20 @@ export interface FileRouteTypes {
     | '/admin/results'
     | '/admin/settings'
     | '/admin/students'
+    | '/admin/supervisors'
     | '/attempt/$id'
     | '/results/$id'
+    | '/supervisor/zoom'
     | '/api/public/health'
     | '/admin'
+    | '/supervisor'
     | '/admin/exams/$id'
     | '/admin/questions/$id'
     | '/admin/questions/import'
+    | '/supervisor/exams/new'
     | '/admin/exams'
     | '/admin/questions'
+    | '/supervisor/exams'
   id:
     | '__root__'
     | '/'
@@ -344,6 +413,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/bank'
     | '/_authenticated/dashboard'
+    | '/_authenticated/supervisor'
     | '/_authenticated/training'
     | '/api/health'
     | '/auth/callback'
@@ -354,15 +424,20 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/results'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/students'
+    | '/_authenticated/admin/supervisors'
     | '/_authenticated/attempt/$id'
     | '/_authenticated/results/$id'
+    | '/_authenticated/supervisor/zoom'
     | '/api/public/health'
     | '/_authenticated/admin/'
+    | '/_authenticated/supervisor/'
     | '/_authenticated/admin/exams/$id'
     | '/_authenticated/admin/questions/$id'
     | '/_authenticated/admin/questions/import'
+    | '/_authenticated/supervisor/exams/new'
     | '/_authenticated/admin/exams/'
     | '/_authenticated/admin/questions/'
+    | '/_authenticated/supervisor/exams/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -444,6 +519,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/supervisor': {
+      id: '/_authenticated/supervisor'
+      path: '/supervisor'
+      fullPath: '/supervisor'
+      preLoaderRoute: typeof AuthenticatedSupervisorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/training': {
       id: '/_authenticated/training'
       path: '/training'
@@ -521,6 +603,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStudentsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/supervisors': {
+      id: '/_authenticated/admin/supervisors'
+      path: '/supervisors'
+      fullPath: '/admin/supervisors'
+      preLoaderRoute: typeof AuthenticatedAdminSupervisorsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/attempt/$id': {
       id: '/_authenticated/attempt/$id'
       path: '/attempt/$id'
@@ -534,6 +623,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/results/$id'
       preLoaderRoute: typeof AuthenticatedResultsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/supervisor/': {
+      id: '/_authenticated/supervisor/'
+      path: '/'
+      fullPath: '/supervisor/'
+      preLoaderRoute: typeof AuthenticatedSupervisorIndexRouteImport
+      parentRoute: typeof AuthenticatedSupervisorRoute
+    }
+    '/_authenticated/supervisor/zoom': {
+      id: '/_authenticated/supervisor/zoom'
+      path: '/zoom'
+      fullPath: '/supervisor/zoom'
+      preLoaderRoute: typeof AuthenticatedSupervisorZoomRouteImport
+      parentRoute: typeof AuthenticatedSupervisorRoute
     }
     '/api/public/health': {
       id: '/api/public/health'
@@ -577,6 +680,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminQuestionsImportRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/supervisor/exams/': {
+      id: '/_authenticated/supervisor/exams/'
+      path: '/exams'
+      fullPath: '/supervisor/exams/'
+      preLoaderRoute: typeof AuthenticatedSupervisorExamsIndexRouteImport
+      parentRoute: typeof AuthenticatedSupervisorRoute
+    }
+    '/_authenticated/supervisor/exams/new': {
+      id: '/_authenticated/supervisor/exams/new'
+      path: '/exams/new'
+      fullPath: '/supervisor/exams/new'
+      preLoaderRoute: typeof AuthenticatedSupervisorExamsNewRouteImport
+      parentRoute: typeof AuthenticatedSupervisorRoute
+    }
   }
 }
 
@@ -585,6 +702,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminResultsRoute: typeof AuthenticatedAdminResultsRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminStudentsRoute: typeof AuthenticatedAdminStudentsRoute
+  AuthenticatedAdminSupervisorsRoute: typeof AuthenticatedAdminSupervisorsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminExamsIdRoute: typeof AuthenticatedAdminExamsIdRoute
   AuthenticatedAdminQuestionsIdRoute: typeof AuthenticatedAdminQuestionsIdRoute
@@ -598,6 +716,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminResultsRoute: AuthenticatedAdminResultsRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminStudentsRoute: AuthenticatedAdminStudentsRoute,
+  AuthenticatedAdminSupervisorsRoute: AuthenticatedAdminSupervisorsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminExamsIdRoute: AuthenticatedAdminExamsIdRoute,
   AuthenticatedAdminQuestionsIdRoute: AuthenticatedAdminQuestionsIdRoute,
@@ -610,10 +729,32 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
 const AuthenticatedAdminRouteWithChildren =
   AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
 
+interface AuthenticatedSupervisorRouteChildren {
+  AuthenticatedSupervisorZoomRoute: typeof AuthenticatedSupervisorZoomRoute
+  AuthenticatedSupervisorIndexRoute: typeof AuthenticatedSupervisorIndexRoute
+  AuthenticatedSupervisorExamsNewRoute: typeof AuthenticatedSupervisorExamsNewRoute
+  AuthenticatedSupervisorExamsIndexRoute: typeof AuthenticatedSupervisorExamsIndexRoute
+}
+
+const AuthenticatedSupervisorRouteChildren: AuthenticatedSupervisorRouteChildren =
+  {
+    AuthenticatedSupervisorZoomRoute: AuthenticatedSupervisorZoomRoute,
+    AuthenticatedSupervisorIndexRoute: AuthenticatedSupervisorIndexRoute,
+    AuthenticatedSupervisorExamsNewRoute: AuthenticatedSupervisorExamsNewRoute,
+    AuthenticatedSupervisorExamsIndexRoute:
+      AuthenticatedSupervisorExamsIndexRoute,
+  }
+
+const AuthenticatedSupervisorRouteWithChildren =
+  AuthenticatedSupervisorRoute._addFileChildren(
+    AuthenticatedSupervisorRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedBankRoute: typeof AuthenticatedBankRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedSupervisorRoute: typeof AuthenticatedSupervisorRouteWithChildren
   AuthenticatedTrainingRoute: typeof AuthenticatedTrainingRoute
   AuthenticatedAttemptIdRoute: typeof AuthenticatedAttemptIdRoute
   AuthenticatedResultsIdRoute: typeof AuthenticatedResultsIdRoute
@@ -623,6 +764,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedBankRoute: AuthenticatedBankRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedSupervisorRoute: AuthenticatedSupervisorRouteWithChildren,
   AuthenticatedTrainingRoute: AuthenticatedTrainingRoute,
   AuthenticatedAttemptIdRoute: AuthenticatedAttemptIdRoute,
   AuthenticatedResultsIdRoute: AuthenticatedResultsIdRoute,

@@ -199,6 +199,7 @@ export type Database = {
           published: boolean
           shuffle_options: boolean
           shuffle_questions: boolean
+          supervisor_id: string | null
           title: string
           track_id: number
         }
@@ -212,6 +213,7 @@ export type Database = {
           published?: boolean
           shuffle_options?: boolean
           shuffle_questions?: boolean
+          supervisor_id?: string | null
           title: string
           track_id: number
         }
@@ -224,10 +226,18 @@ export type Database = {
           published?: boolean
           shuffle_options?: boolean
           shuffle_questions?: boolean
+          supervisor_id?: string | null
           title?: string
           track_id?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "exams_supervisor_id_fkey"
+            columns: ["supervisor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "exams_track_id_fkey"
             columns: ["track_id"]
@@ -276,6 +286,58 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
         }
         Relationships: []
+      }
+      notifications: {
+        Row: {
+          available_at: string
+          body: string
+          created_at: string
+          id: string
+          meeting_id: string
+          read_at: string | null
+          title: string
+          url: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          available_at: string
+          body?: string
+          created_at?: string
+          id?: string
+          meeting_id: string
+          read_at?: string | null
+          title: string
+          url: string
+          user_id: string
+        }
+        Update: {
+          available_at?: string
+          body?: string
+          created_at?: string
+          id?: string
+          meeting_id?: string
+          read_at?: string | null
+          title?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "zoom_meetings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -417,6 +479,43 @@ export type Database = {
         }
         Relationships: []
       }
+      supervisor_students: {
+        Row: {
+          created_at: string
+          id: string
+          student_id: string
+          supervisor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          student_id: string
+          supervisor_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          student_id?: string
+          supervisor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supervisor_students_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supervisor_students_supervisor_id_fkey"
+            columns: ["supervisor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tracks: {
         Row: {
           description: string
@@ -470,6 +569,79 @@ export type Database = {
         }
         Relationships: []
       }
+      zoom_meeting_recipients: {
+        Row: {
+          meeting_id: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          meeting_id: string
+          student_id: string
+        }
+        Update: {
+          meeting_id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zoom_meeting_recipients_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "zoom_meetings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "zoom_meeting_recipients_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      zoom_meetings: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          notify_at: string
+          starts_at: string
+          supervisor_id: string
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          notify_at?: string
+          starts_at: string
+          supervisor_id: string
+          title: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          notify_at?: string
+          starts_at?: string
+          supervisor_id?: string
+          title?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zoom_meetings_supervisor_id_fkey"
+            columns: ["supervisor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -486,9 +658,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_supervisor_student: {
+        Args: { _student_id: string; _supervisor_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      app_role: "student" | "admin"
+      app_role: "student" | "admin" | "supervisor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -616,7 +792,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["student", "admin"],
+      app_role: ["student", "admin", "supervisor"],
     },
   },
 } as const

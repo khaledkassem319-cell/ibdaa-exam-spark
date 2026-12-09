@@ -21,7 +21,7 @@ export interface SessionUser {
   id: string;
   name: string;
   email: string;
-  role: "student" | "admin";
+  role: "student" | "admin" | "supervisor";
   grade: string | null;
   phone: string | null;
   active: boolean;

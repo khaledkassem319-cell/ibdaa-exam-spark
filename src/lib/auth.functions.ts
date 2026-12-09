@@ -12,13 +12,14 @@ export const getSessionProfile = createServerFn({ method: "GET" })
 
     const profile = profileRes.data;
     if (!profile) return null;
-    const isAdmin = (rolesRes.data ?? []).some((r) => r.role === "admin");
+    const roles = (rolesRes.data ?? []).map((r) => r.role);
+    const role = roles.includes("admin") ? "admin" : roles.includes("supervisor") ? "supervisor" : "student";
 
     return {
       id: profile.id,
       name: profile.name,
       email: profile.email,
-      role: isAdmin ? "admin" : "student",
+      role,
       grade: profile.grade,
       phone: profile.phone,
       active: profile.active,

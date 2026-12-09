@@ -10,6 +10,7 @@ const LINKS = [
   { to: "/admin/exams" as const, label: "الاختبارات", icon: "🖥️" },
   { to: "/admin/announcements" as const, label: "الإعلانات والإنجازات", icon: "📢" },
   { to: "/admin/students" as const, label: "الطلاب", icon: "👥" },
+  { to: "/admin/supervisors" as const, label: "مشرفو المواد", icon: "🎓" },
   { to: "/admin/results" as const, label: "النتائج", icon: "🧾" },
   { to: "/admin/settings" as const, label: "الهوية والإعدادات", icon: "⚙️" },
 ];

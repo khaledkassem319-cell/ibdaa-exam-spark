@@ -104,7 +104,8 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
           return;
         }
         queryClient.setQueryData(["session-user"], profile);
-        const target = safeNext(next, profile?.role === "admin" ? "/admin" : "/dashboard");
+        const defaultTarget = profile?.role === "admin" ? "/admin" : profile?.role === "supervisor" ? "/supervisor" : "/dashboard";
+        const target = safeNext(next, defaultTarget);
         await navigate({ href: target, replace: true });
       } else {
         const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
