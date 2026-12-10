@@ -104,7 +104,12 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
           return;
         }
         queryClient.setQueryData(["session-user"], profile);
-        const defaultTarget = profile?.role === "admin" ? "/admin" : profile?.role === "supervisor" ? "/supervisor" : "/dashboard";
+        const defaultTarget =
+          profile?.role === "admin"
+            ? "/admin"
+            : profile?.role === "supervisor"
+              ? "/supervisor"
+              : "/dashboard";
         const target = safeNext(next, defaultTarget);
         await navigate({ href: target, replace: true });
       } else {
@@ -140,9 +145,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
           setError("هذا البريد الإلكتروني مسجّل مسبقاً، جرّب تسجيل الدخول.");
           setPending(false);
         } else {
-          setNotice(
-            "تم إنشاء الحساب بنجاح! تفقد بريدك الإلكتروني لتأكيد عنوانك ثم سجّل الدخول.",
-          );
+          setNotice("تم إنشاء الحساب بنجاح! تفقد بريدك الإلكتروني لتأكيد عنوانك ثم سجّل الدخول.");
           setPending(false);
         }
       }
@@ -156,7 +159,9 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
       {!isLogin && !firstLoginMode && (
         <div>
-          <label className="label" htmlFor="name">الاسم الكامل</label>
+          <label className="label" htmlFor="name">
+            الاسم الكامل
+          </label>
           <input
             id="name"
             name="name"
@@ -170,7 +175,9 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
         </div>
       )}
       <div>
-        <label className="label" htmlFor="email">البريد الإلكتروني</label>
+        <label className="label" htmlFor="email">
+          البريد الإلكتروني
+        </label>
         <input
           id="email"
           name="email"
@@ -187,16 +194,28 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
       {!isLogin && !firstLoginMode && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="grade">الصف الدراسي</label>
-            <select id="grade" name="grade" className="input" value={grade} onChange={(e) => setGrade(e.target.value)}>
+            <label className="label" htmlFor="grade">
+              الصف الدراسي
+            </label>
+            <select
+              id="grade"
+              name="grade"
+              className="input"
+              value={grade}
+              onChange={(e) => setGrade(e.target.value)}
+            >
               <option value="">اختر الصف</option>
               {GRADES.map((g) => (
-                <option key={g} value={g}>{g}</option>
+                <option key={g} value={g}>
+                  {g}
+                </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="label" htmlFor="phone">رقم الجوال (اختياري)</label>
+            <label className="label" htmlFor="phone">
+              رقم الجوال (اختياري)
+            </label>
             <input
               id="phone"
               name="phone"
@@ -213,7 +232,9 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
         <div>
           <div className={isLogin ? "" : "grid gap-4 sm:grid-cols-2"}>
             <div>
-              <label className="label" htmlFor="password">كلمة المرور</label>
+              <label className="label" htmlFor="password">
+                كلمة المرور
+              </label>
               <input
                 id="password"
                 name="password"
@@ -229,7 +250,9 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
             </div>
             {!isLogin && (
               <div>
-                <label className="label" htmlFor="confirm">تأكيد كلمة المرور</label>
+                <label className="label" htmlFor="confirm">
+                  تأكيد كلمة المرور
+                </label>
                 <input
                   id="confirm"
                   name="confirm"
@@ -254,12 +277,18 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next: str
       )}
 
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
+        >
           {error}
         </div>
       )}
       {notice && (
-        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700"
+        >
           {notice}
         </div>
       )}

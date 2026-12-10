@@ -1,13 +1,12 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { z } from "zod";
 import { AuthForm } from "@/components/AuthForm";
 import { Logo } from "@/components/Logo";
 import { SiteFrame } from "@/components/SiteFrame";
-import { supabase } from "@/integrations/supabase/client";
 import { safeNext } from "@/lib/format";
-import { settingsQueryOptions } from "@/lib/queries";
+import { sessionQueryOptions, settingsQueryOptions } from "@/lib/queries";
 
 const searchSchema = z.object({
   next: z.string().optional(),
@@ -18,7 +17,10 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "تسجيل الدخول | منصة مدرسة ريادة الأعمال" },
-      { name: "description", content: "سجّل دخولك لمتابعة اختباراتك وتقارير أدائك وبنك الأسئلة الشامل." },
+      {
+        name: "description",
+        content: "سجّل دخولك لمتابعة اختباراتك وتقارير أدائك وبنك الأسئلة الشامل.",
+      },
       { property: "og:title", content: "تسجيل الدخول | منصة مدرسة ريادة الأعمال" },
       { property: "og:description", content: "سجّل دخولك للوصول إلى لوحتك وتدريباتك." },
       { property: "og:type", content: "website" },
@@ -36,14 +38,14 @@ function LoginPage() {
   const next = safeNext(rawNext, "");
   const navigate = useNavigate();
   const { data: s } = useSuspenseQuery(settingsQueryOptions);
+  const { data: user } = useQuery(sessionQueryOptions);
 
   useEffect(() => {
-    void supabase.auth.getUser().then(({ data }) => {
-      if (data.user) {
-        void navigate({ href: next || "/dashboard", replace: true });
-      }
-    });
-  }, [navigate, next]);
+    if (!user) return;
+    const defaultTarget =
+      user.role === "admin" ? "/admin" : user.role === "supervisor" ? "/supervisor" : "/dashboard";
+    void navigate({ href: next || defaultTarget, replace: true });
+  }, [navigate, next, user]);
 
   return (
     <SiteFrame>

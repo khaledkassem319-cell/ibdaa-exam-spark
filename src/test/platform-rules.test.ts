@@ -31,6 +31,12 @@ describe("Migrated school testing platform routes and rules", () => {
       "/admin/exams/1",
       "/admin/announcements",
       "/admin/students",
+      "/admin/supervisors",
+      "/supervisor",
+      "/supervisor/exams",
+      "/supervisor/exams/new",
+      "/supervisor/zoom",
+      "/supervisor/students/00000000-0000-0000-0000-000000000000",
       "/admin/results",
       "/admin/settings",
     ];

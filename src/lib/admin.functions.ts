@@ -561,8 +561,8 @@ export const getAdminStudents = createServerFn({ method: "GET" })
         .eq("status", "submitted"),
     ]);
 
-    const adminIds = new Set(
-      (rolesRes.data ?? []).filter((r) => r.role === "admin").map((r) => r.user_id),
+    const nonStudentIds = new Set(
+      (rolesRes.data ?? []).filter((r) => r.role === "admin" || r.role === "supervisor").map((r) => r.user_id),
     );
     const statsMap = new Map<string, { count: number; sum: number }>();
     for (const a of attRes.data ?? []) {
@@ -574,7 +574,7 @@ export const getAdminStudents = createServerFn({ method: "GET" })
     }
 
     return (profilesRes.data ?? [])
-      .filter((p) => !adminIds.has(p.id))
+      .filter((p) => !nonStudentIds.has(p.id))
       .map((u) => {
         const st = statsMap.get(u.id);
         return {

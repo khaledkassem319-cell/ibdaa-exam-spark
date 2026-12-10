@@ -13,7 +13,11 @@ export const getSessionProfile = createServerFn({ method: "GET" })
     const profile = profileRes.data;
     if (!profile) return null;
     const roles = (rolesRes.data ?? []).map((r) => r.role);
-    const role = roles.includes("admin") ? "admin" : roles.includes("supervisor") ? "supervisor" : "student";
+    const role = roles.includes("admin")
+      ? "admin"
+      : roles.includes("supervisor")
+        ? "supervisor"
+        : "student";
 
     return {
       id: profile.id,

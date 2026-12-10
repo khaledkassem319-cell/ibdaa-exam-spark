@@ -295,4 +295,22 @@
   body {
     background: oklch(1 0 0);
   }
+  .report-page {
+    max-width: none !important;
+  }
+  .report-document {
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .report-document section,
+  .report-document tr {
+    break-inside: avoid;
+  }
+  main:has(.report-page) {
+    padding: 0 !important;
+  }
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
 }

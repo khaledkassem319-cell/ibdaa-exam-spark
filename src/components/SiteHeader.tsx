@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { sessionQueryOptions, settingsQueryOptions } from "@/lib/queries";
 import { DEFAULT_SETTINGS } from "@/lib/settings-defaults";
 import { Logo } from "@/components/Logo";
+import { NotificationsMenu } from "@/components/NotificationsMenu";
 
 const NAV = [
   { to: "/" as const, label: "الرئيسية" },
@@ -51,6 +52,9 @@ export function SiteHeader() {
         const k = String(q.queryKey[0] ?? "");
         return (
           k.startsWith("admin-") ||
+          k.startsWith("supervisor-") ||
+          k === "student-notifications" ||
+          k === "available-exams" ||
           k === "student-dashboard" ||
           k === "my-exam-attempts" ||
           k === "attempt-runner" ||
@@ -94,8 +98,18 @@ export function SiteHeader() {
                   لوحة الإدارة
                 </Link>
               )}
+              {user.role === "supervisor" && (
+                <Link to="/supervisor" className="btn btn-gold btn-sm hidden sm:inline-flex">
+                  لوحة المشرف
+                </Link>
+              )}
+              {user.role === "student" && <NotificationsMenu />}
               <span className="hidden text-sm font-bold text-brand-900 md:inline">{user.name}</span>
-              <button type="button" onClick={() => void handleSignOut()} className="btn btn-outline btn-sm">
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                className="btn btn-outline btn-sm"
+              >
                 خروج
               </button>
             </>
@@ -104,7 +118,10 @@ export function SiteHeader() {
               <Link to="/login" className="btn btn-outline btn-sm whitespace-nowrap">
                 دخول
               </Link>
-              <Link to="/register" className="btn btn-primary btn-sm hidden whitespace-nowrap sm:inline-flex">
+              <Link
+                to="/register"
+                className="btn btn-primary btn-sm hidden whitespace-nowrap sm:inline-flex"
+              >
                 حساب جديد
               </Link>
             </>
@@ -138,6 +155,15 @@ export function SiteHeader() {
                     className="block rounded-lg px-3 py-2.5 text-sm font-bold text-gold-600 hover:bg-brand-50"
                   >
                     لوحة الإدارة
+                  </Link>
+                )}
+                {user?.role === "supervisor" && (
+                  <Link
+                    to="/supervisor"
+                    onClick={() => setMenuOpen(false)}
+                    className="block rounded-lg px-3 py-2.5 text-sm font-bold text-gold-600 hover:bg-brand-50"
+                  >
+                    لوحة المشرف
                   </Link>
                 )}
                 {!user && (

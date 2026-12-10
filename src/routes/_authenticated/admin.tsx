@@ -66,7 +66,10 @@ function AdminLayout() {
             />
           </Link>
           <div className="text-xs text-brand-300 lg:mt-3">لوحة إدارة المنصة · {user?.name}</div>
-          <Link to="/" className="btn btn-sm shrink-0 border border-white/20 text-primary-foreground hover:bg-white/10 lg:hidden">
+          <Link
+            to="/"
+            className="btn btn-sm shrink-0 border border-white/20 text-primary-foreground hover:bg-white/10 lg:hidden"
+          >
             ↩ خروج إلى الرئيسية
           </Link>
         </div>
@@ -83,7 +86,10 @@ function AdminLayout() {
           ))}
         </nav>
         <div className="hidden space-y-2 p-4 lg:block">
-          <Link to="/" className="btn w-full border border-white/20 text-primary-foreground hover:bg-white/10">
+          <Link
+            to="/"
+            className="btn w-full border border-white/20 text-primary-foreground hover:bg-white/10"
+          >
             ↩ خروج إلى الرئيسية
           </Link>
           <button

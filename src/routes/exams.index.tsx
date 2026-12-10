@@ -1,8 +1,13 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExamCard } from "@/components/ExamCard";
 import { SiteFrame } from "@/components/SiteFrame";
-import { publishedExamsQueryOptions, settingsQueryOptions } from "@/lib/queries";
+import {
+  publishedExamsQueryOptions,
+  sessionQueryOptions,
+  settingsQueryOptions,
+} from "@/lib/queries";
+import { getAvailableExams } from "@/lib/supervisor.functions";
 
 export const Route = createFileRoute("/exams/")({
   head: () => ({
@@ -10,7 +15,8 @@ export const Route = createFileRoute("/exams/")({
       { title: "الاختبارات المحاكية | منصة مدرسة ريادة الأعمال" },
       {
         name: "description",
-        content: "تصفّح الاختبارات المحاكية في نافس والقدرات والمركزية والتحصيلي بمؤقت وتصحيح فوري.",
+        content:
+          "تصفّح الاختبارات المحاكية في نافس والقدرات والمركزية والتحصيلي بمؤقت وتصحيح فوري.",
       },
       { property: "og:title", content: "الاختبارات المحاكية | منصة مدرسة ريادة الأعمال" },
       {
@@ -31,7 +37,16 @@ export const Route = createFileRoute("/exams/")({
 });
 
 function ExamsPage() {
-  const { data: list } = useSuspenseQuery(publishedExamsQueryOptions);
+  const { data: publicList } = useSuspenseQuery(publishedExamsQueryOptions);
+  const { data: user } = useQuery(sessionQueryOptions);
+  const { data: availableList = [] } = useQuery({
+    queryKey: ["available-exams", user?.id],
+    queryFn: () => getAvailableExams(),
+    enabled: Boolean(user),
+  });
+  const list = [
+    ...new Map([...publicList, ...availableList].map((exam) => [exam.id, exam])).values(),
+  ];
   const groups = new Map<string, typeof list>();
   for (const e of list) {
     const k = `${e.trackIcon} ${e.trackName}`;
@@ -46,12 +61,17 @@ function ExamsPage() {
           <div className="relative">
             <h1 className="text-3xl font-black sm:text-4xl">الاختبارات المحاكية</h1>
             <p className="mt-2 max-w-2xl text-brand-100">
-              اختبر نفسك في بيئة تحاكي الاختبار الحقيقي: مؤقت، تنقل بين الأسئلة، علامة مراجعة، ونتيجة مفصلة مع الشرح بعد التسليم.
+              اختبر نفسك في بيئة تحاكي الاختبار الحقيقي: مؤقت، تنقل بين الأسئلة، علامة مراجعة،
+              ونتيجة مفصلة مع الشرح بعد التسليم.
             </p>
           </div>
         </div>
 
-        {list.length === 0 && <div className="card p-10 text-center text-slate-500">لا توجد اختبارات منشورة حالياً.</div>}
+        {list.length === 0 && (
+          <div className="card p-10 text-center text-slate-500">
+            لا توجد اختبارات منشورة حالياً.
+          </div>
+        )}
 
         {[...groups.entries()].map(([name, items]) => (
           <section key={name} className="mb-12">

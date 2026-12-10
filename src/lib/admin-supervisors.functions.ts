@@ -31,7 +31,10 @@ export const getAdminSupervisors = createServerFn({ method: "GET" })
     ]);
     const assignmentMap = new Map<string, string[]>();
     for (const row of assignmentsRes.data ?? []) {
-      assignmentMap.set(row.supervisor_id, [...(assignmentMap.get(row.supervisor_id) ?? []), row.student_id]);
+      assignmentMap.set(row.supervisor_id, [
+        ...(assignmentMap.get(row.supervisor_id) ?? []),
+        row.student_id,
+      ]);
     }
     return {
       supervisors: (profilesRes.data ?? []).map((p) => ({
@@ -49,17 +52,30 @@ export const getAdminSupervisors = createServerFn({ method: "GET" })
 
 export const createAdminSupervisor = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { name: string; email: string; password: string; phone?: string; status: StudentStatus }) => ({
-    name: String(input.name ?? "").trim(),
-    email: String(input.email ?? "").trim().toLowerCase(),
-    password: String(input.password ?? ""),
-    phone: input.phone?.trim() || undefined,
-    status: (["active", "suspended", "banned"].includes(input.status) ? input.status : "active") as StudentStatus,
-  }))
+  .inputValidator(
+    (input: {
+      name: string;
+      email: string;
+      password: string;
+      phone?: string;
+      status: StudentStatus;
+    }) => ({
+      name: String(input.name ?? "").trim(),
+      email: String(input.email ?? "")
+        .trim()
+        .toLowerCase(),
+      password: String(input.password ?? ""),
+      phone: input.phone?.trim() || undefined,
+      status: (["active", "suspended", "banned"].includes(input.status)
+        ? input.status
+        : "active") as StudentStatus,
+    }),
+  )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     if (data.name.length < 3) return { ok: false, error: "اسم المشرف مطلوب" };
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return { ok: false, error: "البريد الإلكتروني غير صحيح" };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
+      return { ok: false, error: "البريد الإلكتروني غير صحيح" };
     if (data.password.length < 8) return { ok: false, error: "كلمة المرور يجب ألا تقل عن 8 أحرف" };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
@@ -69,7 +85,8 @@ export const createAdminSupervisor = createServerFn({ method: "POST" })
       user_metadata: { name: data.name, phone: data.phone },
       ...(data.status === "banned" ? { ban_duration: "876000h" } : {}),
     });
-    if (error || !created.user) return { ok: false, error: formatAuthError(error, "تعذر إنشاء حساب المشرف") };
+    if (error || !created.user)
+      return { ok: false, error: formatAuthError(error, "تعذر إنشاء حساب المشرف") };
     const id = created.user.id;
     const { error: profileError } = await supabaseAdmin.from("profiles").upsert({
       id,
@@ -82,7 +99,9 @@ export const createAdminSupervisor = createServerFn({ method: "POST" })
     });
     if (profileError) return { ok: false, error: "أُنشئ الحساب لكن تعذر حفظ بياناته" };
     await supabaseAdmin.from("user_roles").delete().eq("user_id", id).eq("role", "student");
-    const { error: roleError } = await supabaseAdmin.from("user_roles").insert({ user_id: id, role: "supervisor" });
+    const { error: roleError } = await supabaseAdmin
+      .from("user_roles")
+      .insert({ user_id: id, role: "supervisor" });
     if (roleError) return { ok: false, error: "أُنشئ الحساب لكن تعذر منحه صلاحية المشرف" };
     return { ok: true, id };
   });
@@ -91,7 +110,9 @@ export const setAdminSupervisorStudents = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { supervisorId: string; studentIds: string[] }) => ({
     supervisorId: input.supervisorId,
-    studentIds: [...new Set(input.studentIds.filter((id) => typeof id === "string" && id.length > 0))],
+    studentIds: [
+      ...new Set(input.studentIds.filter((id) => typeof id === "string" && id.length > 0)),
+    ],
   }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
@@ -116,9 +137,14 @@ export const setAdminSupervisorStudents = createServerFn({ method: "POST" })
       .eq("supervisor_id", data.supervisorId);
     if (deleteError) return { ok: false, error: "تعذر تحديث قائمة الطلاب" };
     if (data.studentIds.length) {
-      const { error } = await context.supabase.from("supervisor_students").insert(
-        data.studentIds.map((studentId) => ({ supervisor_id: data.supervisorId, student_id: studentId })),
-      );
+      const { error } = await context.supabase
+        .from("supervisor_students")
+        .insert(
+          data.studentIds.map((studentId) => ({
+            supervisor_id: data.supervisorId,
+            student_id: studentId,
+          })),
+        );
       if (error) return { ok: false, error: "تعذر حفظ قائمة الطلاب" };
     }
     return { ok: true };

@@ -43,6 +43,7 @@ import { Route as AuthenticatedAdminQuestionsIdRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminQuestionsImportRouteImport } from './routes/_authenticated/admin.questions.import'
 import { Route as AuthenticatedSupervisorExamsIndexRouteImport } from './routes/_authenticated/supervisor.exams.index'
 import { Route as AuthenticatedSupervisorExamsNewRouteImport } from './routes/_authenticated/supervisor.exams.new'
+import { Route as AuthenticatedSupervisorStudentsIdRouteImport } from './routes/_authenticated/supervisor.students.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -227,6 +228,12 @@ const AuthenticatedSupervisorExamsNewRoute =
     path: '/exams/new',
     getParentRoute: () => AuthenticatedSupervisorRoute,
   } as any)
+const AuthenticatedSupervisorStudentsIdRoute =
+  AuthenticatedSupervisorStudentsIdRouteImport.update({
+    id: '/students/$id',
+    path: '/students/$id',
+    getParentRoute: () => AuthenticatedSupervisorRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -259,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/admin/questions/$id': typeof AuthenticatedAdminQuestionsIdRoute
   '/admin/questions/import': typeof AuthenticatedAdminQuestionsImportRoute
   '/supervisor/exams/new': typeof AuthenticatedSupervisorExamsNewRoute
+  '/supervisor/students/$id': typeof AuthenticatedSupervisorStudentsIdRoute
   '/admin/exams/': typeof AuthenticatedAdminExamsIndexRoute
   '/admin/questions/': typeof AuthenticatedAdminQuestionsIndexRoute
   '/supervisor/exams/': typeof AuthenticatedSupervisorExamsIndexRoute
@@ -292,6 +300,7 @@ export interface FileRoutesByTo {
   '/admin/questions/$id': typeof AuthenticatedAdminQuestionsIdRoute
   '/admin/questions/import': typeof AuthenticatedAdminQuestionsImportRoute
   '/supervisor/exams/new': typeof AuthenticatedSupervisorExamsNewRoute
+  '/supervisor/students/$id': typeof AuthenticatedSupervisorStudentsIdRoute
   '/admin/exams': typeof AuthenticatedAdminExamsIndexRoute
   '/admin/questions': typeof AuthenticatedAdminQuestionsIndexRoute
   '/supervisor/exams': typeof AuthenticatedSupervisorExamsIndexRoute
@@ -329,6 +338,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/questions/$id': typeof AuthenticatedAdminQuestionsIdRoute
   '/_authenticated/admin/questions/import': typeof AuthenticatedAdminQuestionsImportRoute
   '/_authenticated/supervisor/exams/new': typeof AuthenticatedSupervisorExamsNewRoute
+  '/_authenticated/supervisor/students/$id': typeof AuthenticatedSupervisorStudentsIdRoute
   '/_authenticated/admin/exams/': typeof AuthenticatedAdminExamsIndexRoute
   '/_authenticated/admin/questions/': typeof AuthenticatedAdminQuestionsIndexRoute
   '/_authenticated/supervisor/exams/': typeof AuthenticatedSupervisorExamsIndexRoute
@@ -366,6 +376,7 @@ export interface FileRouteTypes {
     | '/admin/questions/$id'
     | '/admin/questions/import'
     | '/supervisor/exams/new'
+    | '/supervisor/students/$id'
     | '/admin/exams/'
     | '/admin/questions/'
     | '/supervisor/exams/'
@@ -399,6 +410,7 @@ export interface FileRouteTypes {
     | '/admin/questions/$id'
     | '/admin/questions/import'
     | '/supervisor/exams/new'
+    | '/supervisor/students/$id'
     | '/admin/exams'
     | '/admin/questions'
     | '/supervisor/exams'
@@ -435,6 +447,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/questions/$id'
     | '/_authenticated/admin/questions/import'
     | '/_authenticated/supervisor/exams/new'
+    | '/_authenticated/supervisor/students/$id'
     | '/_authenticated/admin/exams/'
     | '/_authenticated/admin/questions/'
     | '/_authenticated/supervisor/exams/'
@@ -694,6 +707,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSupervisorExamsNewRouteImport
       parentRoute: typeof AuthenticatedSupervisorRoute
     }
+    '/_authenticated/supervisor/students/$id': {
+      id: '/_authenticated/supervisor/students/$id'
+      path: '/students/$id'
+      fullPath: '/supervisor/students/$id'
+      preLoaderRoute: typeof AuthenticatedSupervisorStudentsIdRouteImport
+      parentRoute: typeof AuthenticatedSupervisorRoute
+    }
   }
 }
 
@@ -733,6 +753,7 @@ interface AuthenticatedSupervisorRouteChildren {
   AuthenticatedSupervisorZoomRoute: typeof AuthenticatedSupervisorZoomRoute
   AuthenticatedSupervisorIndexRoute: typeof AuthenticatedSupervisorIndexRoute
   AuthenticatedSupervisorExamsNewRoute: typeof AuthenticatedSupervisorExamsNewRoute
+  AuthenticatedSupervisorStudentsIdRoute: typeof AuthenticatedSupervisorStudentsIdRoute
   AuthenticatedSupervisorExamsIndexRoute: typeof AuthenticatedSupervisorExamsIndexRoute
 }
 
@@ -741,6 +762,8 @@ const AuthenticatedSupervisorRouteChildren: AuthenticatedSupervisorRouteChildren
     AuthenticatedSupervisorZoomRoute: AuthenticatedSupervisorZoomRoute,
     AuthenticatedSupervisorIndexRoute: AuthenticatedSupervisorIndexRoute,
     AuthenticatedSupervisorExamsNewRoute: AuthenticatedSupervisorExamsNewRoute,
+    AuthenticatedSupervisorStudentsIdRoute:
+      AuthenticatedSupervisorStudentsIdRoute,
     AuthenticatedSupervisorExamsIndexRoute:
       AuthenticatedSupervisorExamsIndexRoute,
   }
