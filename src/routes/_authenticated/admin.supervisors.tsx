@@ -7,7 +7,7 @@ import {
   getAdminSupervisors,
   setAdminSupervisorStudents,
 } from "@/lib/admin-supervisors.functions";
-import { setAdminStudentStatus } from "@/lib/admin.functions";
+import { deleteAdminStudent, setAdminStudentStatus } from "@/lib/admin.functions";
 import type { StudentStatus } from "@/lib/supervisor-types";
 
 const supervisorsQuery = queryOptions({
@@ -39,6 +39,7 @@ function AdminSupervisorsPage() {
   const createFn = useServerFn(createAdminSupervisor);
   const assignFn = useServerFn(setAdminSupervisorStudents);
   const statusFn = useServerFn(setAdminStudentStatus);
+  const deleteFn = useServerFn(deleteAdminStudent);
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({
@@ -92,6 +93,14 @@ function AdminSupervisorsPage() {
   async function changeStatus(id: string, status: StudentStatus) {
     const result = await statusFn({ data: { id, status } });
     if (!result.ok) return setError(result.error ?? "تعذر تغيير حالة الحساب");
+    await refresh();
+  }
+
+  async function handleDelete(id: string) {
+    if (!window.confirm("حذف حساب المشرف نهائياً؟ تبقى نتائج الطلاب محفوظة.")) return;
+    const result = await deleteFn({ data: { id } });
+    if (!result.ok) return setError(result.error ?? "تعذر حذف حساب المشرف");
+    setNotice("تم حذف حساب المشرف");
     await refresh();
   }
 
@@ -227,6 +236,13 @@ function AdminSupervisorsPage() {
                   onClick={() => editAssignments(supervisor.id, supervisor.studentIds)}
                 >
                   {editingId === supervisor.id ? "إلغاء" : "إدارة الطلاب"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => void handleDelete(supervisor.id)}
+                >
+                  حذف
                 </button>
               </div>
             </div>

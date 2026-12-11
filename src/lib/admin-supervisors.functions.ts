@@ -137,14 +137,12 @@ export const setAdminSupervisorStudents = createServerFn({ method: "POST" })
       .eq("supervisor_id", data.supervisorId);
     if (deleteError) return { ok: false, error: "تعذر تحديث قائمة الطلاب" };
     if (data.studentIds.length) {
-      const { error } = await context.supabase
-        .from("supervisor_students")
-        .insert(
-          data.studentIds.map((studentId) => ({
-            supervisor_id: data.supervisorId,
-            student_id: studentId,
-          })),
-        );
+      const { error } = await context.supabase.from("supervisor_students").insert(
+        data.studentIds.map((studentId) => ({
+          supervisor_id: data.supervisorId,
+          student_id: studentId,
+        })),
+      );
       if (error) return { ok: false, error: "تعذر حفظ قائمة الطلاب" };
     }
     return { ok: true };

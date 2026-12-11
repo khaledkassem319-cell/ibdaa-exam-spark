@@ -4,6 +4,11 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { shuffleArr } from "@/lib/format";
 import type { StudentExamItem } from "@/lib/supervisor-types";
+import {
+  isValidZoomUrl,
+  resolveNotificationDate,
+  resolveZoomRecipients,
+} from "@/lib/supervisor-rules";
 
 const DIFFS = ["easy", "medium", "hard"];
 type Client = SupabaseClient<Database>;
@@ -256,15 +261,13 @@ export const saveSupervisorExam = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error || !created) return { ok: false, error: "تعذر إنشاء الاختبار" };
-    const { error: linkError } = await context.supabase
-      .from("exam_questions")
-      .insert(
-        questionIds.map((questionId, position) => ({
-          exam_id: created.id,
-          question_id: questionId,
-          position,
-        })),
-      );
+    const { error: linkError } = await context.supabase.from("exam_questions").insert(
+      questionIds.map((questionId, position) => ({
+        exam_id: created.id,
+        question_id: questionId,
+        position,
+      })),
+    );
     if (linkError) {
       await context.supabase.from("exams").delete().eq("id", created.id);
       return { ok: false, error: "تعذر ربط الأسئلة بالاختبار" };
@@ -299,22 +302,6 @@ export const deleteSupervisorExam = createServerFn({ method: "POST" })
     if (error) return { ok: false, error: "تعذر حذف الاختبار" };
     return { ok: true };
   });
-
-function validZoomUrl(value: string) {
-  try {
-    const url = new URL(value);
-    const host = url.hostname.toLowerCase();
-    return (
-      url.protocol === "https:" &&
-      (host === "zoom.us" ||
-        host.endsWith(".zoom.us") ||
-        host === "zoom.com" ||
-        host.endsWith(".zoom.com"))
-    );
-  } catch {
-    return false;
-  }
-}
 
 export const getSupervisorZoomMeetings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -363,23 +350,19 @@ export const publishSupervisorZoomMeeting = createServerFn({ method: "POST" })
     const url = data.url.trim();
     const startsAt = new Date(data.startsAt);
     if (title.length < 3) return { ok: false, error: "عنوان اللقاء مطلوب" };
-    if (!validZoomUrl(url)) return { ok: false, error: "أدخل رابط زوم صحيحاً يبدأ بـ https" };
+    if (!isValidZoomUrl(url)) return { ok: false, error: "أدخل رابط زوم صحيحاً يبدأ بـ https" };
     if (Number.isNaN(startsAt.getTime())) return { ok: false, error: "حدّد تاريخ ووقت اللقاء" };
-    const notifyAt =
-      data.notificationMode === "scheduled" ? new Date(data.notifyAt ?? "") : new Date();
-    if (Number.isNaN(notifyAt.getTime())) return { ok: false, error: "حدّد تاريخ ووقت الإشعار" };
-    if (data.notificationMode === "scheduled" && notifyAt.getTime() <= Date.now()) {
-      return { ok: false, error: "موعد الإشعار يجب أن يكون في المستقبل" };
+    const notification = resolveNotificationDate(data.notificationMode, data.notifyAt);
+    if (notification.error || !notification.date) {
+      return { ok: false, error: notification.error ?? "حدّد تاريخ ووقت الإشعار" };
     }
+    const notifyAt = notification.date;
     const { data: assignments } = await context.supabase
       .from("supervisor_students")
       .select("student_id")
       .eq("supervisor_id", context.userId);
     const ownIds = (assignments ?? []).map((a) => a.student_id);
-    const recipients =
-      data.target === "all"
-        ? ownIds
-        : [...new Set(data.studentIds)].filter((id) => ownIds.includes(id));
+    const recipients = resolveZoomRecipients(data.target, data.studentIds, ownIds);
     if (!recipients.length) return { ok: false, error: "اختر طالباً واحداً على الأقل" };
     const { data: meeting, error } = await context.supabase
       .from("zoom_meetings")

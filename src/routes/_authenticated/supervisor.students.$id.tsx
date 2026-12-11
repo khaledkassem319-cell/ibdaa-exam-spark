@@ -1,6 +1,6 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { getSupervisorStudentReport } from "@/lib/supervisor.functions";
 import { downloadStudentReportPdf } from "@/lib/report-pdf";
 import { fmtDate, scoreTone } from "@/lib/format";
@@ -36,6 +36,7 @@ export const Route = createFileRoute("/_authenticated/supervisor/students/$id")(
 function StudentReportPage() {
   const { id } = Route.useParams();
   const { data: report } = useSuspenseQuery(reportQuery(id));
+  const reportRef = useRef<HTMLElement>(null);
   const [downloading, setDownloading] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -50,7 +51,8 @@ function StudentReportPage() {
     setDownloading(true);
     setError("");
     try {
-      await downloadStudentReportPdf(report);
+      if (!reportRef.current) throw new Error("Report is not ready");
+      await downloadStudentReportPdf(report, reportRef.current);
       setNotice("تم تنزيل تقرير PDF بنجاح.");
     } catch {
       setError("تعذر إنشاء ملف PDF. يمكنك استخدام زر الطباعة واختيار «حفظ بتنسيق PDF».");
@@ -120,7 +122,7 @@ function StudentReportPage() {
           {error}
         </div>
       )}
-      <article className="report-document card overflow-hidden">
+      <article ref={reportRef} className="report-document card overflow-hidden">
         <header className="hero-bg p-7 text-primary-foreground">
           <p className="text-sm text-brand-200">تقرير مستوى ومهارات الطالب</p>
           <h1 className="mt-2 text-3xl font-black">{report.student.name}</h1>
